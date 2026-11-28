@@ -42,3 +42,10 @@ themeBtn.addEventListener("click", async () => {
   applyTheme(next);
   saveTheme(next);
 });
+
+// Chỉ nạp content.js trực tiếp khi mở dưới dạng trang nội bộ của extension (tránh chạy 2 lần nếu mở qua http/file)
+if (location.protocol === "chrome-extension:") {
+  const s = document.createElement("script");
+  s.src = "content.js";
+  document.body.appendChild(s);
+}
