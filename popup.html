@@ -53,13 +53,23 @@
       <button id="settingsBack" class="copy" type="button" data-i18n="doneBtn">← Xong</button>
     </div>
 
-    <label class="field" style="margin-bottom:10px">
-      <span data-i18n="langLabel">Ngôn ngữ / Language</span>
-      <select id="langSelect">
-        <option value="vi">Tiếng Việt</option>
-        <option value="en">English</option>
-      </select>
-    </label>
+    <div class="cols" style="margin-bottom:10px">
+      <label class="field">
+        <span data-i18n="langLabel">Ngôn ngữ / Language</span>
+        <select id="langSelect">
+          <option value="vi">Tiếng Việt</option>
+          <option value="en">English</option>
+        </select>
+      </label>
+      <label class="field">
+        <span data-i18n="popupSizeLabel">Kích cỡ popup</span>
+        <select id="popupSize">
+          <option value="sm" data-i18n="sizeSm">Nhỏ</option>
+          <option value="md" data-i18n="sizeMd" selected>Vừa</option>
+          <option value="lg" data-i18n="sizeLg">Lớn</option>
+        </select>
+      </label>
+    </div>
 
     <div class="cols">
       <label class="field">

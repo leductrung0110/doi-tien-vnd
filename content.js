@@ -7,6 +7,7 @@
   let THEME = ""; // "light" | "dark" | "" (theo hệ thống)
   let AUTO_SHOW = false; // false: hiện logo ₫ trước (mặc định); true: hiện thẳng bảng quy đổi
   let LANG = "vi"; // "vi" | "en"
+  let POPUP_SIZE = "md"; // "sm" | "md" | "lg"
   const applyPlain = (st) => {
     if (!st) return;
     if (st.plainOn !== undefined) PLAIN.on = st.plainOn !== false;
@@ -14,6 +15,7 @@
     if (st.plainTo) PLAIN.to = st.plainTo;
     if (st.autoShow !== undefined) AUTO_SHOW = st.autoShow === true;
     if (st.lang) LANG = st.lang === "en" ? "en" : "vi";
+    if (["sm", "md", "lg"].includes(st.popupSize)) POPUP_SIZE = st.popupSize;
     if (st.theme !== undefined) {
       THEME = st.theme || "";
       if (host) {
@@ -23,11 +25,11 @@
     }
   };
   try {
-    chrome.storage.local.get(["plainOn", "plainFrom", "plainTo", "autoShow", "theme", "lang"]).then(applyPlain);
+    chrome.storage.local.get(["plainOn", "plainFrom", "plainTo", "autoShow", "theme", "lang", "popupSize"]).then(applyPlain);
     chrome.storage.onChanged.addListener((changes, area) => {
       if (area !== "local") return;
       const st = {};
-      ["plainOn", "plainFrom", "plainTo", "autoShow", "theme", "lang"].forEach((k) => { if (changes[k]) st[k] = changes[k].newValue; });
+      ["plainOn", "plainFrom", "plainTo", "autoShow", "theme", "lang", "popupSize"].forEach((k) => { if (changes[k]) st[k] = changes[k].newValue; });
       applyPlain(st);
     });
   } catch (e) { /* ngoài môi trường extension */ }
@@ -188,6 +190,20 @@
       border-radius: 14px; box-shadow: 0 12px 32px rgba(15, 23, 42, .18);
       animation: popIn .14s ease-out;
     }
+    .box.sz-sm { width: 210px; padding: 10px 12px; border-radius: 12px; }
+    .box.sz-sm .vnd { font-size: 18px; }
+    .box.sz-lg { width: 336px; padding: 15px 17px; }
+    .box.sz-lg .vnd { font-size: 27px; }
+    .row-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .copy-btn {
+      all: unset; cursor: pointer; font-size: 11px; font-weight: 600;
+      color: #059669; border: 1px solid #e2e8f0; border-radius: 6px; padding: 2px 8px;
+    }
+    .copy-btn:hover { background: rgba(5, 150, 105, .1); border-color: #059669; }
+    @media (prefers-color-scheme: dark) {
+      :host(:not([data-theme="light"])) .copy-btn { color: #34d399; border-color: #2d3340; }
+    }
+    :host([data-theme="dark"]) .copy-btn { color: #34d399; border-color: #2d3340; }
     @media (prefers-color-scheme: dark) {
       :host(:not([data-theme="light"])) .box { background: #1a1d24; color: #f1f5f9; border-color: #2d3340; box-shadow: 0 12px 32px rgba(0, 0, 0, .45); }
       :host(:not([data-theme="light"])) .sub, :host(:not([data-theme="light"])) .foot { color: #94a3b8 !important; }
@@ -232,27 +248,47 @@
     const total = amount * rate;
     const row = el("div", "row");
     if (label) row.appendChild(el("div", "label", label));
-    row.appendChild(el("div", "orig", `${fmtOrig(amount)} ${cur}`));
+    const topLine = el("div", "row-top");
+    topLine.appendChild(el("div", "orig", `${fmtOrig(amount)} ${cur}`));
+    if (POPUP_SIZE === "lg") {
+      const cp = el("button", "copy-btn", LANG === "en" ? "Copy" : "Sao chép");
+      cp.type = "button";
+      cp.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        try {
+          await navigator.clipboard.writeText(fmtTarget(total, tgt));
+          cp.textContent = LANG === "en" ? "Copied ✓" : "Đã chép ✓";
+          setTimeout(() => { cp.textContent = LANG === "en" ? "Copy" : "Sao chép"; }, 1200);
+        } catch (err) { /* bỏ qua */ }
+      });
+      topLine.appendChild(cp);
+    }
+    row.appendChild(topLine);
     row.appendChild(el("div", "vnd", fmtTarget(total, tgt)));
     const w = tgt === "VND" && LANG === "vi" ? words(total) : "";
     if (w) row.appendChild(el("div", "sub", w));
-    row.appendChild(el("div", "sub", `1 ${cur} = ${fmtTarget(rate, tgt)}`));
+    if (POPUP_SIZE !== "sm") {
+      row.appendChild(el("div", "sub", `1 ${cur} = ${fmtTarget(rate, tgt)}`));
+      if (POPUP_SIZE === "lg" && cur !== tgt) {
+        row.appendChild(el("div", "sub", `1 ${tgt} = ${fmtTarget(1 / rate, cur)}`));
+      }
 
-    const cmp = el("div", "cmp", LANG === "en" ? "Compare: " : "Đối chiếu: ");
-    const addLink = (label, href) => {
-      const a = el("a", "", label);
-      a.href = href;
-      a.target = "_blank";
-      a.rel = "noopener noreferrer";
-      cmp.appendChild(a);
-    };
-    addLink("Google ↗", `https://www.google.com/search?q=${encodeURIComponent(`${amount} ${cur} to ${tgt}`)}`);
-    if (cur !== tgt) {
-      cmp.appendChild(document.createTextNode(" · "));
-      const q = amount > 0 && isFinite(amount) ? `?amount=${encodeURIComponent(String(amount))}` : "";
-      addLink("Wise ↗", `https://wise.com/vn/currency-converter/${cur.toLowerCase()}-to-${tgt.toLowerCase()}-rate${q}`);
+      const cmp = el("div", "cmp", LANG === "en" ? "Compare: " : "Đối chiếu: ");
+      const addLink = (linkLabel, href) => {
+        const a = el("a", "", linkLabel);
+        a.href = href;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        cmp.appendChild(a);
+      };
+      addLink("Google ↗", `https://www.google.com/search?q=${encodeURIComponent(`${amount} ${cur} to ${tgt}`)}`);
+      if (cur !== tgt) {
+        cmp.appendChild(document.createTextNode(" · "));
+        const q = amount > 0 && isFinite(amount) ? `?amount=${encodeURIComponent(String(amount))}` : "";
+        addLink("Wise ↗", `https://wise.com/vn/currency-converter/${cur.toLowerCase()}-to-${tgt.toLowerCase()}-rate${q}`);
+      }
+      row.appendChild(cmp);
     }
-    row.appendChild(cmp);
     return row;
   }
 
@@ -309,17 +345,18 @@
     }
 
     try {
-      const st = await chrome.storage.local.get(["pageTarget", "vndTarget", "lang"]);
+      const st = await chrome.storage.local.get(["pageTarget", "vndTarget", "lang", "popupSize"]);
       TARGET = st.pageTarget || "VND";
       VND_TARGET = st.vndTarget || "USD";
       if (st.lang) LANG = st.lang === "en" ? "en" : "vi";
+      if (["sm", "md", "lg"].includes(st.popupSize)) POPUP_SIZE = st.popupSize;
       if (resp && resp.ok) {
         if (!resp.data.rates[TARGET]) TARGET = "VND";
         if (!resp.data.rates[VND_TARGET]) VND_TARGET = "USD";
       }
     } catch (e) { TARGET = "VND"; VND_TARGET = "USD"; }
 
-    const box = el("div", "box");
+    const box = el("div", `box sz-${POPUP_SIZE}`);
     if (!resp || !resp.ok) {
       box.appendChild(el("div", "err", LANG === "en" ? "Unable to fetch rates. Please check your connection." : "Không lấy được tỷ giá. Kiểm tra kết nối mạng nhé."));
     } else {
@@ -343,17 +380,27 @@
       } else {
         box.appendChild(buildRow(money.amount, money.cur, rates));
       }
-      const d = new Date(dataTime || t);
-      const pad = (n) => String(n).padStart(2, "0");
-      const foot = el("div", "foot");
-      const srcA = el("a", "", source || "ExchangeRate-API");
-      srcA.href = "https://www.exchangerate-api.com";
-      srcA.target = "_blank";
-      srcA.rel = "noopener noreferrer";
-      srcA.style.cssText = "color:inherit;text-decoration:underline;";
-      const refSuffix = LANG === "en" ? "reference only" : "tham khảo";
-      foot.append(srcA, document.createTextNode(` · ${pad(d.getHours())}:${pad(d.getMinutes())} ${pad(d.getDate())}/${pad(d.getMonth() + 1)} · ${refSuffix}`));
-      box.appendChild(foot);
+      if (POPUP_SIZE !== "sm") {
+        const d = new Date(dataTime || t);
+        const pad = (n) => String(n).padStart(2, "0");
+        const foot = el("div", "foot");
+        const srcA = el("a", "", source || "ExchangeRate-API");
+        srcA.href = "https://www.exchangerate-api.com";
+        srcA.target = "_blank";
+        srcA.rel = "noopener noreferrer";
+        srcA.style.cssText = "color:inherit;text-decoration:underline;";
+        const refSuffix = LANG === "en" ? "reference only" : "tham khảo";
+        let extra = "";
+        if (POPUP_SIZE === "lg") {
+          const mins = Math.max(0, Math.round((Date.now() - d.getTime()) / 60000));
+          const agoTxt = mins < 1 ? (LANG === "en" ? "just now" : "vừa xong")
+            : mins < 60 ? `${mins} ${LANG === "en" ? "min ago" : "phút trước"}`
+            : `${Math.round(mins / 60)} ${LANG === "en" ? "hr ago" : "giờ trước"}`;
+          extra = ` (${agoTxt})`;
+        }
+        foot.append(srcA, document.createTextNode(` · ${pad(d.getHours())}:${pad(d.getMinutes())} ${pad(d.getDate())}/${pad(d.getMonth() + 1)}${extra} · ${refSuffix}`));
+        box.appendChild(foot);
+      }
       if (warning) box.appendChild(el("div", "sub", "⚠ " + warning));
     }
 

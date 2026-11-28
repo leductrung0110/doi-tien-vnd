@@ -34,7 +34,8 @@ const I18N = {
     loadingRates: "Đang tải tỷ giá…", enterAmount: "Nhập số tiền để xem kết quả.",
     fetchErr: "Không lấy được tỷ giá. Kiểm tra kết nối mạng rồi mở lại nhé.",
     settingsBtnTitle: "Cài đặt", rateBtnTitle: "Đánh giá trên Chrome Web Store",
-    settingsTitle: "Cài đặt", doneBtn: "← Xong", langLabel: "Ngôn ngữ / Language",
+    settingsTitle: "Cài đặt", doneBtn: "← Xong", langLabel: "Ngôn ngữ",
+    popupSizeLabel: "Kích cỡ popup", sizeSm: "Nhỏ", sizeMd: "Vừa", sizeLg: "Lớn",
     pageTargetLabel: "Ngoại tệ đổi sang", vndTargetLabel: "Tiền Việt đổi sang",
     autoShowLabel: "Hiện kết quả ngay (bỏ qua nút ₫)",
     plainOnLabel: "Đổi cả số không kèm đơn vị tiền", plainFromLabel: "Mặc định từ",
@@ -54,7 +55,8 @@ const I18N = {
     loadingRates: "Loading exchange rates…", enterAmount: "Enter an amount to convert.",
     fetchErr: "Unable to load rates. Check your internet connection and try again.",
     settingsBtnTitle: "Settings", rateBtnTitle: "Rate on Chrome Web Store",
-    settingsTitle: "Settings", doneBtn: "← Done", langLabel: "Language / Ngôn ngữ",
+    settingsTitle: "Settings", doneBtn: "← Done", langLabel: "Language",
+    popupSizeLabel: "Popup size", sizeSm: "Small", sizeMd: "Medium", sizeLg: "Large",
     pageTargetLabel: "Foreign currency to", vndTargetLabel: "VND converts to",
     autoShowLabel: "Show result immediately (skip ₫ button)",
     plainOnLabel: "Convert plain numbers (no currency symbol)", plainFromLabel: "Default from",
@@ -73,7 +75,7 @@ let LANG = "vi";
 const t = (k) => (I18N[LANG] || I18N.vi)[k] || k;
 
 const $ = (id) => document.getElementById(id);
-const amountEl = $("amount"), fromEl = $("from"), toEl = $("to"), targetEl = $("pageTarget"), vndTargetEl = $("vndTarget"), plainOnEl = $("plainOn"), plainFromEl = $("plainFrom"), plainToEl = $("plainTo"), autoShowEl = $("autoShow"), langSelectEl = $("langSelect"), resultEl = $("result");
+const amountEl = $("amount"), fromEl = $("from"), toEl = $("to"), targetEl = $("pageTarget"), vndTargetEl = $("vndTarget"), plainOnEl = $("plainOn"), plainFromEl = $("plainFrom"), plainToEl = $("plainTo"), autoShowEl = $("autoShow"), langSelectEl = $("langSelect"), popupSizeEl = $("popupSize"), resultEl = $("result");
 
 let rates = null;
 let meta = {};
@@ -148,7 +150,8 @@ function save() {
     plainFrom: plainFromEl.value,
     plainTo: plainToEl.value,
     autoShow: autoShowEl.checked,
-    lang: langSelectEl.value
+    lang: langSelectEl.value,
+    popupSize: popupSizeEl.value
   });
 }
 
@@ -255,9 +258,10 @@ function applyTheme(saved) {
 
 // ---------- Khởi tạo popup: lấy tỷ giá, điền danh sách tiền tệ và khôi phục cài đặt ----------
 async function init() {
-  const stored = await chrome.storage.local.get(["popupState", "pageTarget", "vndTarget", "plainOn", "plainFrom", "plainTo", "autoShow", "theme", "lang"]);
+  const stored = await chrome.storage.local.get(["popupState", "pageTarget", "vndTarget", "plainOn", "plainFrom", "plainTo", "autoShow", "theme", "lang", "popupSize"]);
   LANG = stored.lang === "en" ? "en" : "vi";
   langSelectEl.value = LANG;
+  popupSizeEl.value = ["sm", "md", "lg"].includes(stored.popupSize) ? stored.popupSize : "md";
   applyLang(LANG);
   applyTheme(stored.theme);
   const state = Object.assign({ amount: "100", from: "USD", to: "VND" }, stored.popupState || {});
@@ -304,6 +308,7 @@ plainOnEl.addEventListener("change", () => {
 plainFromEl.addEventListener("change", save);
 plainToEl.addEventListener("change", save);
 autoShowEl.addEventListener("change", save);
+popupSizeEl.addEventListener("change", save);
 langSelectEl.addEventListener("change", () => {
   applyLang(langSelectEl.value);
   applyTheme(document.documentElement.getAttribute("data-theme"));
