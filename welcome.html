@@ -4,113 +4,129 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Chào mừng — Đổi tiền sang VND</title>
+  <title>Hướng dẫn sử dụng — Currency Converter</title>
   <link rel="stylesheet" href="welcome.css">
 </head>
 
 <body>
-  <main class="wrap">
-    <header class="hero">
-      <div class="hero-brand">
-        <span class="logo">₫</span>
-        <div>
-          <h1>Currency Converter</h1>
-          <p class="subtitle">Quy đổi nhanh 48 loại tiền tệ ngay khi lướt web</p>
-        </div>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">
+        <img src="icons/icon32.png" alt="Currency Converter" class="brand-icon" width="24" height="24">
+        <span class="brand-name">Currency Converter</span>
       </div>
-      <button id="themeToggle" class="theme-btn" type="button" title="Chuyển giao diện Sáng / Tối">🌙</button>
+      <button id="themeToggle" class="icon-btn" type="button" title="Chuyển giao diện Sáng / Tối"
+        aria-label="Chuyển giao diện Sáng / Tối">
+        <svg class="ico-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+        </svg>
+        <svg class="ico-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2" />
+          <path d="M12 20v2" />
+          <path d="m4.93 4.93 1.41 1.41" />
+          <path d="m17.66 17.66 1.41 1.41" />
+          <path d="M2 12h2" />
+          <path d="M20 12h2" />
+          <path d="m6.34 17.66-1.41 1.41" />
+          <path d="m19.07 4.93-1.41 1.41" />
+        </svg>
+      </button>
     </header>
 
-    <section class="card">
-      <h2>Cách sử dụng trong 3 bước</h2>
+    <section class="intro">
+      <h1>Quy đổi tiền tệ trực tiếp khi duyệt web.</h1>
+      <p>Hỗ trợ 48 loại tiền tệ, nhận diện nhiều định dạng số và hoạt động cả khi mất mạng bằng dữ liệu lưu đệm.</p>
+    </section>
+
+    <section class="section">
+      <div class="section-label">Bắt đầu nhanh</div>
       <div class="steps">
         <div class="step">
-          <span class="num">1</span>
-          <div>
-            <strong>Ghim lên thanh công cụ</strong>
-            <p>Bấm biểu tượng mảnh ghép trên Chrome và ghim <strong>Currency Converter (₫)</strong> để mở nhanh bất cứ
-              lúc nào.</p>
-          </div>
+          <div class="step-idx">01</div>
+          <h3>Ghim lên thanh công cụ</h3>
+          <p>Mở biểu tượng mảnh ghép trên Chrome và chọn ghim <strong>Currency Converter</strong> để truy cập nhanh bộ
+            chuyển đổi.</p>
         </div>
         <div class="step">
-          <span class="num">2</span>
-          <div>
-            <strong>Bôi đen số tiền trên trang web</strong>
-            <p>Kéo chuột chọn một số tiền bất kỳ, bấm vào nút <strong>₫</strong> nhỏ hiện ra bên cạnh để xem kết quả quy
-              đổi ngay tại chỗ.</p>
-          </div>
+          <div class="step-idx">02</div>
+          <h3>Bôi đen để quy đổi</h3>
+          <p>Chọn bất kỳ số tiền nào trên trang web, bấm nút <strong>₫</strong> bên cạnh để xem kết quả quy đổi tức thì.
+          </p>
         </div>
         <div class="step">
-          <span class="num">3</span>
-          <div>
-            <strong>Tùy chỉnh theo nhu cầu</strong>
-            <p>Bấm biểu tượng <strong>₫</strong> trên thanh công cụ để dùng máy tính tỷ giá, đổi hướng mặc định, bật/tắt
-              đổi số thuần hoặc đổi giao diện Sáng/Tối.</p>
+          <div class="step-idx">03</div>
+          <h3>Tùy chỉnh trong Cài đặt</h3>
+          <p>Bấm biểu tượng <strong>₫</strong> trên thanh công cụ để đổi ngôn ngữ, kích cỡ popup nổi hoặc chế độ hiện
+            kết quả ngay.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-label">Khu vực dùng thử</div>
+          <p class="section-desc">Bôi đen trực tiếp bất kỳ giá trị nào dưới đây rồi bấm biểu tượng <strong>₫</strong> để
+            kiểm tra.</p>
+        </div>
+      </div>
+
+      <div class="playground">
+        <div class="pg-row">
+          <div class="pg-key">USD &amp; Định dạng số</div>
+          <div class="pg-vals">
+            <span class="tok">$49.99</span>
+            <span class="tok">50,000 USD</span>
+            <span class="tok">50.000 USD</span>
+            <span class="tok">50 000 USD</span>
+          </div>
+        </div>
+
+        <div class="pg-row">
+          <div class="pg-key">Ngoại tệ &amp; Tên gọi</div>
+          <div class="pg-vals">
+            <span class="tok">120 EUR</span>
+            <span class="tok">£85</span>
+            <span class="tok">15,000 ₩</span>
+            <span class="tok">1,250 baht</span>
+          </div>
+        </div>
+
+        <div class="pg-row">
+          <div class="pg-key">Hậu tố &amp; Tiền Việt</div>
+          <div class="pg-vals">
+            <span class="tok">1.2M USD</span>
+            <span class="tok">2.5 triệu VND</span>
+            <span class="tok">150k đ</span>
+            <span class="tok">59 ngàn yên</span>
+          </div>
+        </div>
+
+        <div class="pg-row">
+          <div class="pg-key">Ký hiệu ¥ (JPY / CNY)</div>
+          <div class="pg-vals">
+            <span class="tok">¥5,000</span>
+            <span class="tok">￥1,200</span>
+          </div>
+        </div>
+
+        <div class="pg-row pg-input-row">
+          <div class="pg-key">Bên trong ô nhập liệu</div>
+          <div class="pg-vals">
+            <input type="text" value="Giá sản phẩm khoảng $129.50 hoặc 3,500 JPY" aria-label="Ô nhập liệu dùng thử">
           </div>
         </div>
       </div>
     </section>
 
-    <section class="card">
-      <div class="sec-head">
-        <h2>Dùng thử tính năng ngay tại đây</h2>
-        <span class="badge-tip">Bôi đen mẫu bên dưới → bấm ₫</span>
-      </div>
-      <p class="hint">Kéo chuột bôi đen bất kỳ giá trị nào dưới đây để thử trực tiếp:</p>
-
-      <div class="grid">
-        <div class="sample">
-          <span class="sample-label">Đô la Mỹ &amp; định dạng số</span>
-          <div class="sample-items">
-            <span class="chip">$49.99</span>
-            <span class="chip">50,000 USD</span>
-            <span class="chip">50.000 USD</span>
-            <span class="chip">50 000 USD</span>
-          </div>
-        </div>
-
-        <div class="sample">
-          <span class="sample-label">Ngoại tệ &amp; tên gọi</span>
-          <div class="sample-items">
-            <span class="chip">120 EUR</span>
-            <span class="chip">£85</span>
-            <span class="chip">15,000 ₩</span>
-            <span class="chip">1,250 baht</span>
-          </div>
-        </div>
-
-        <div class="sample">
-          <span class="sample-label">Hậu tố rút gọn &amp; tiền Việt</span>
-          <div class="sample-items">
-            <span class="chip">1.2M USD</span>
-            <span class="chip">2.5 triệu VND</span>
-            <span class="chip">150k đ</span>
-            <span class="chip">59 ngàn yên</span>
-          </div>
-        </div>
-
-        <div class="sample">
-          <span class="sample-label">Ký hiệu ¥ (tách JPY &amp; CNY)</span>
-          <div class="sample-items">
-            <span class="chip">¥5,000</span>
-            <span class="chip">￥1,200</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="input-test">
-        <label class="field">
-          <span>Thử bôi đen bên trong ô nhập liệu (ví dụ thanh tìm kiếm):</span>
-          <input type="text" value="Giá sản phẩm khoảng $129.50 hoặc 3,500 JPY">
-        </label>
-      </div>
-    </section>
-
-    <footer class="foot">
-      <span>Tỷ giá được lấy từ ExchangeRate-API và chỉ mang tính tham khảo.</span>
-      <span>Dữ liệu cài đặt được lưu cục bộ trên trình duyệt của bạn.</span>
+    <footer class="footer">
+      <span>Nguồn tỷ giá: ExchangeRate-API (chỉ mang tính tham khảo).</span>
+      <span>Mọi cài đặt được lưu cục bộ trên trình duyệt của bạn.</span>
     </footer>
-  </main>
+  </div>
 
   <script src="welcome.js"></script>
 </body>

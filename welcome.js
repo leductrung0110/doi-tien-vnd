@@ -11,7 +11,6 @@ function applyTheme(saved) {
   const mode = getEffectiveTheme(saved);
   if (saved === "dark" || saved === "light") document.documentElement.setAttribute("data-theme", saved);
   else document.documentElement.removeAttribute("data-theme");
-  themeBtn.textContent = mode === "dark" ? "☀️" : "🌙";
   themeBtn.title = mode === "dark" ? "Chuyển sang giao diện Sáng" : "Chuyển sang giao diện Tối";
 }
 

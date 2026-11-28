@@ -1,4 +1,4 @@
-# Currency Converter — Đổi tiền sang VND
+# Currency Converter
 
 Tiện ích mở rộng cho Chrome giúp quy đổi nhanh tiền tệ trực tiếp khi lướt web hoặc qua cửa sổ popup gọn nhẹ, hỗ trợ **48 loại tiền tệ** phổ biến trên thế giới.
 

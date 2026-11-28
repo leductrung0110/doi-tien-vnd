@@ -4,33 +4,31 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Rất tiếc khi thấy bạn rời đi — Đổi tiền sang VND</title>
+  <title>Góp ý cải thiện — Currency Converter</title>
   <style>
     :root {
-      --bg: #f4f7f5;
+      --bg: #fafafa;
       --surface: #ffffff;
-      --card: #eff5f2;
-      --fg: #0f172a;
-      --muted: #64748b;
-      --line: #e2e8f0;
+      --subtle: #f4f4f5;
+      --fg: #09090b;
+      --muted: #71717a;
+      --line: #e4e4e7;
       --accent: #059669;
-      --accent-soft: rgba(5, 150, 105, 0.1);
-      --input: #ffffff;
-      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --btn-bg: #09090b;
+      --btn-fg: #ffffff;
     }
 
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #111318;
-        --surface: #1a1d24;
-        --card: #21262e;
-        --fg: #f1f5f9;
-        --muted: #94a3b8;
-        --line: #2d3340;
-        --accent: #34d399;
-        --accent-soft: rgba(52, 211, 153, 0.14);
-        --input: #252a34;
-        --shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+        --bg: #09090b;
+        --surface: #111113;
+        --subtle: #18181b;
+        --fg: #fafafa;
+        --muted: #a1a1aa;
+        --line: #27272a;
+        --accent: #10b981;
+        --btn-bg: #fafafa;
+        --btn-fg: #09090b;
       }
     }
 
@@ -40,77 +38,83 @@
 
     body {
       margin: 0;
-      padding: 36px 16px;
+      padding: 40px 16px;
       min-height: 100vh;
       background: var(--bg);
       color: var(--fg);
-      font: 14.5px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
       display: flex;
       align-items: center;
       justify-content: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 540px;
+    }
+
+    .brand-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .brand-mark {
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      background: var(--accent);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 12px;
     }
 
     .card {
-      width: 100%;
-      max-width: 560px;
       background: var(--surface);
       border: 1px solid var(--line);
-      border-radius: 18px;
-      padding: 26px;
-      box-shadow: var(--shadow);
-    }
-
-    .head {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      margin-bottom: 14px;
-    }
-
-    .logo {
-      flex: none;
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #10b981, #047857);
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 700;
-      font-size: 22px;
-      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3);
+      border-radius: 10px;
+      padding: 28px;
     }
 
     h1 {
-      margin: 0;
+      margin: 0 0 6px;
       font-size: 20px;
       font-weight: 700;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.025em;
     }
 
     .sub {
-      margin: 4px 0 0;
+      margin: 0 0 22px;
       color: var(--muted);
       font-size: 13.5px;
     }
 
     .reasons {
-      display: grid;
-      gap: 8px;
-      margin: 18px 0 16px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 20px;
     }
 
     .opt-group {
-      border-radius: 10px;
-      background: var(--card);
-      border: 1px solid var(--line);
-      transition: border-color .15s;
-      overflow: hidden;
+      border-bottom: 1px solid var(--line);
+      transition: background .12s;
     }
 
-    .opt-group:has(input[type="checkbox"]:checked) {
-      border-color: var(--accent);
+    .opt-group:last-child {
+      border-bottom: none;
+    }
+
+    .opt-group.open {
+      background: var(--subtle);
     }
 
     .opt {
@@ -118,13 +122,18 @@
       align-items: center;
       gap: 10px;
       cursor: pointer;
-      padding: 10px 12px;
+      padding: 11px 14px;
       font-size: 13.5px;
+      font-weight: 500;
+    }
+
+    .opt:hover {
+      background: var(--subtle);
     }
 
     .opt input {
-      width: 16px;
-      height: 16px;
+      width: 15px;
+      height: 15px;
       accent-color: var(--accent);
       cursor: pointer;
       flex: none;
@@ -132,7 +141,7 @@
 
     .sub-fields {
       display: none;
-      padding: 0 12px 12px 38px;
+      padding: 0 14px 14px 39px;
       gap: 8px;
     }
 
@@ -140,53 +149,43 @@
       display: grid;
     }
 
-    .sub-fields input[type="text"] {
+    .sub-fields input[type="text"],
+    textarea {
       width: 100%;
-      padding: 8px 10px;
+      padding: 8px 11px;
       font: inherit;
       font-size: 13px;
       color: var(--fg);
-      background: var(--input);
+      background: var(--surface);
       border: 1px solid var(--line);
-      border-radius: 8px;
+      border-radius: 7px;
       outline: none;
+      transition: border-color .15s;
     }
 
-    .sub-fields input[type="text"]:focus {
+    .sub-fields input[type="text"]:focus,
+    textarea:focus {
       border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-soft);
     }
 
     .sub-tip {
       font-size: 12px;
       color: var(--muted);
-      line-height: 1.4;
+      line-height: 1.45;
     }
 
     label.msg-label {
       display: block;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       color: var(--muted);
       margin-bottom: 6px;
     }
 
     textarea {
-      width: 100%;
-      min-height: 96px;
+      min-height: 88px;
       resize: vertical;
-      padding: 10px 12px;
-      font: inherit;
-      color: var(--fg);
-      background: var(--input);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      outline: none;
-    }
-
-    textarea:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-soft);
+      font-size: 13.5px;
     }
 
     .actions {
@@ -194,7 +193,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      margin-top: 16px;
+      margin-top: 18px;
     }
 
     .note {
@@ -202,122 +201,155 @@
       color: var(--muted);
     }
 
-    button {
+    button[type="submit"] {
       cursor: pointer;
       border: none;
-      border-radius: 10px;
-      padding: 10px 18px;
+      border-radius: 7px;
+      padding: 9px 18px;
       font: inherit;
+      font-size: 13.5px;
       font-weight: 600;
-      color: #fff;
-      background: linear-gradient(135deg, #10b981, #047857);
-      box-shadow: 0 3px 10px rgba(5, 150, 105, 0.28);
-      transition: transform .15s, opacity .15s;
+      color: var(--btn-fg);
+      background: var(--btn-bg);
+      transition: opacity .15s;
     }
 
-    button:hover {
-      transform: translateY(-1px);
+    button[type="submit"]:hover {
+      opacity: 0.86;
     }
 
-    button:disabled {
-      opacity: 0.6;
+    button[type="submit"]:disabled {
+      opacity: 0.5;
       cursor: not-allowed;
     }
 
     .thanks {
       display: none;
-      text-align: center;
-      padding: 24px 12px;
+      padding: 20px 0;
+    }
+
+    .thanks-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: var(--subtle);
+      border: 1px solid var(--line);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
     }
 
     .thanks h2 {
-      margin: 0 0 8px;
-      font-size: 19px;
-      color: var(--accent);
+      margin: 0 0 6px;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
     }
 
     .thanks p {
       margin: 0;
       color: var(--muted);
+      font-size: 13.5px;
     }
   </style>
 </head>
 
 <body>
-  <main class="card">
-    <div id="formWrap">
-      <div class="head">
-        <span class="logo">₫</span>
-        <div>
-          <h1>Rất tiếc khi thấy bạn rời đi 😢</h1>
-          <p class="sub">Hãy để lại góp ý để giúp chúng tôi cải thiện Currency Converter trở nên tốt hơn nhé.</p>
-        </div>
+  <div class="container">
+    <div class="brand-bar">
+      <span class="brand-mark">₫</span>
+      <span>Currency Converter</span>
+    </div>
+
+    <main class="card">
+      <div id="formWrap">
+        <h1>Rất tiếc khi thấy bạn rời đi</h1>
+        <p class="sub">Hãy cho chúng tôi biết lý do hoặc vấn đề bạn gặp phải để cải thiện tiện ích tốt hơn.</p>
+
+        <form id="feedbackForm">
+          <div class="reasons">
+            <div class="opt-group">
+              <label class="opt"><input type="checkbox" name="reason" value="no_longer_needed"> Không còn nhu cầu sử
+                dụng nữa</label>
+            </div>
+
+            <div class="opt-group">
+              <label class="opt"><input type="checkbox" name="reason" value="parse_issue"> Không nhận diện đúng một số
+                định dạng tiền tệ</label>
+              <div class="sub-fields">
+                <input type="text" name="parse_currency" placeholder="Loại tiền / ký hiệu gì? (vd: USD, ¥, ₫, BTC...)">
+                <input type="text" name="parse_format"
+                  placeholder="Định dạng số bạn bôi đen như thế nào? (vd: 50.000,50 USD hoặc 1tr2)">
+                <input type="text" name="parse_site" placeholder="Trên trang web nào? (vd: amazon.com, shopee.vn...)">
+              </div>
+            </div>
+
+            <div class="opt-group">
+              <label class="opt"><input type="checkbox" name="reason" value="popup_annoying"> Logo/popup hiện lên gây
+                vướng khi bôi đen văn bản</label>
+              <div class="sub-fields">
+                <div class="sub-tip">Gợi ý: Bạn có thể tắt mục "Đổi cả số không kèm đơn vị tiền" trong Cài đặt để tránh
+                  hiện nhầm.</div>
+                <input type="text" name="annoying_detail"
+                  placeholder="Bị vướng trên trang web nào hoặc trường hợp nào?">
+              </div>
+            </div>
+
+            <div class="opt-group">
+              <label class="opt"><input type="checkbox" name="reason" value="rate_mismatch"> Tỷ giá chưa khớp với ngân
+                hàng tôi thường dùng</label>
+              <div class="sub-fields">
+                <input type="text" name="bank_name"
+                  placeholder="Chưa khớp với ngân hàng / nguồn nào? (vd: Vietcombank, Techcombank, Wise...)">
+                <input type="text" name="rate_pair"
+                  placeholder="Cặp tiền tệ nào bị lệch? (vd: USD → VND, JPY → VND...)">
+              </div>
+            </div>
+
+            <div class="opt-group">
+              <label class="opt"><input type="checkbox" name="reason" value="site_bug"> Gặp lỗi hoặc không hoạt động
+                trên một số trang web</label>
+              <div class="sub-fields">
+                <input type="text" name="bug_site"
+                  placeholder="Không hoạt động / lỗi trên trang web nào? (vd: docs.google.com, facebook.com...)">
+                <input type="text" name="bug_detail"
+                  placeholder="Lỗi cụ thể là gì? (vd: Không hiện logo ₫, bị che chữ, sai vị trí...)">
+              </div>
+            </div>
+
+            <div class="opt-group">
+              <label class="opt"><input type="checkbox" name="reason" value="other"> Lý do khác</label>
+              <div class="sub-fields">
+                <input type="text" name="other_reason" placeholder="Lý do cụ thể của bạn là gì?">
+              </div>
+            </div>
+          </div>
+
+          <label class="msg-label" for="comment">Góp ý thêm (không bắt buộc)</label>
+          <textarea id="comment" name="comment"
+            placeholder="Bạn muốn chúng tôi sửa lỗi hoặc bổ sung tính năng gì?"></textarea>
+
+          <div class="actions">
+            <span class="note">Phản hồi được gửi ẩn danh.</span>
+            <button type="submit" id="submitBtn">Gửi góp ý</button>
+          </div>
+        </form>
       </div>
 
-      <form id="feedbackForm">
-        <div class="reasons">
-          <div class="opt-group">
-            <label class="opt"><input type="checkbox" name="reason" value="no_longer_needed"> Không còn nhu cầu sử dụng nữa</label>
-          </div>
-
-          <div class="opt-group">
-            <label class="opt"><input type="checkbox" name="reason" value="parse_issue"> Không nhận diện đúng một số định dạng tiền tệ</label>
-            <div class="sub-fields">
-              <input type="text" name="parse_currency" placeholder="Loại tiền / ký hiệu gì? (vd: USD, ¥, ₫, BTC...)">
-              <input type="text" name="parse_format" placeholder="Định dạng số bạn bôi đen như thế nào? (vd: 50.000,50 USD hoặc 1tr2)">
-              <input type="text" name="parse_site" placeholder="Trên trang web nào? (vd: amazon.com, shopee.vn...)">
-            </div>
-          </div>
-
-          <div class="opt-group">
-            <label class="opt"><input type="checkbox" name="reason" value="popup_annoying"> Logo/popup hiện lên gây vướng khi bôi đen văn bản</label>
-            <div class="sub-fields">
-              <div class="sub-tip">Gợi ý: Bạn có thể tắt mục "Đổi cả số không kèm đơn vị tiền" trong Cài đặt để tránh hiện nhầm.</div>
-              <input type="text" name="annoying_detail" placeholder="Bị vướng trên trang web nào hoặc trường hợp nào?">
-            </div>
-          </div>
-
-          <div class="opt-group">
-            <label class="opt"><input type="checkbox" name="reason" value="rate_mismatch"> Tỷ giá chưa khớp với ngân hàng tôi thường dùng</label>
-            <div class="sub-fields">
-              <input type="text" name="bank_name" placeholder="Chưa khớp với ngân hàng / nguồn nào? (vd: Vietcombank, Techcombank, Wise...)">
-              <input type="text" name="rate_pair" placeholder="Cặp tiền tệ nào bị lệch? (vd: USD → VND, JPY → VND...)">
-            </div>
-          </div>
-
-          <div class="opt-group">
-            <label class="opt"><input type="checkbox" name="reason" value="site_bug"> Gặp lỗi hoặc không hoạt động trên một số trang web</label>
-            <div class="sub-fields">
-              <input type="text" name="bug_site" placeholder="Không hoạt động / lỗi trên trang web nào? (vd: docs.google.com, facebook.com...)">
-              <input type="text" name="bug_detail" placeholder="Lỗi cụ thể là gì? (vd: Không hiện logo ₫, bị che chữ, sai vị trí...)">
-            </div>
-          </div>
-
-          <div class="opt-group">
-            <label class="opt"><input type="checkbox" name="reason" value="other"> Lý do khác</label>
-            <div class="sub-fields">
-              <input type="text" name="other_reason" placeholder="Lý do cụ thể của bạn là gì?">
-            </div>
-          </div>
+      <div class="thanks" id="thanksWrap">
+        <div class="thanks-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
         </div>
-
-        <label class="msg-label" for="comment">Góp ý thêm cho chúng tôi (không bắt buộc):</label>
-        <textarea id="comment" name="comment"
-          placeholder="Bạn muốn chúng tôi sửa lỗi hoặc bổ sung tính năng gì?"></textarea>
-
-        <div class="actions">
-          <span class="note">Mọi góp ý đều hoàn toàn ẩn danh.</span>
-          <button type="submit" id="submitBtn">Gửi góp ý</button>
-        </div>
-      </form>
-    </div>
-
-    <div class="thanks" id="thanksWrap">
-      <h2>Cảm ơn bạn rất nhiều! 💚</h2>
-      <p>Góp ý của bạn đã được ghi nhận và sẽ giúp chúng tôi hoàn thiện tiện ích tốt hơn. Chúc bạn một ngày tốt lành!
-      </p>
-    </div>
-  </main>
+        <h2>Cảm ơn phản hồi của bạn</h2>
+        <p>Góp ý đã được ghi nhận để giúp chúng tôi hoàn thiện tiện ích tốt hơn.</p>
+      </div>
+    </main>
+  </div>
 
   <script>
     const WEB3FORMS_ACCESS_KEY = "31e9fb09-009f-46ef-ab5c-b84c31fd1a17";
@@ -325,7 +357,6 @@
     const form = document.getElementById("feedbackForm");
     const submitBtn = document.getElementById("submitBtn");
 
-    // Hiện các câu hỏi chi tiết khi người dùng tích vào từng lý do
     form.querySelectorAll('input[name="reason"]').forEach((cb) => {
       cb.addEventListener("change", () => {
         const group = cb.closest(".opt-group");
@@ -340,7 +371,7 @@
       const getVal = (name) => (form.elements[name]?.value || "").trim();
 
       if (reasons.length === 0 && !comment) {
-        alert("Bạn hãy chọn ít nhất 1 lý do hoặc nhập vài dòng góp ý nhé!");
+        alert("Vui lòng chọn ít nhất 1 lý do hoặc nhập góp ý trước khi gửi.");
         return;
       }
 
