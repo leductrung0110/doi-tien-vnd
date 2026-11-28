@@ -49,7 +49,10 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   }
 });
 
-// Dọn dữ liệu của bản trước (App ID nâng cao đã được gỡ bỏ)
-chrome.runtime.onInstalled.addListener(() => {
+// Dọn dữ liệu của bản trước và mở trang hướng dẫn khi người dùng cài đặt lần đầu
+chrome.runtime.onInstalled.addListener((details) => {
   chrome.storage.local.remove(["oxrKey", "cache"]);
+  if (details.reason === "install") {
+    chrome.tabs.create({ url: chrome.runtime.getURL("welcome.html") });
+  }
 });
