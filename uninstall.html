@@ -101,21 +101,25 @@
       margin: 18px 0 16px;
     }
 
+    .opt-group {
+      border-radius: 10px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      transition: border-color .15s;
+      overflow: hidden;
+    }
+
+    .opt-group:has(input[type="checkbox"]:checked) {
+      border-color: var(--accent);
+    }
+
     .opt {
       display: flex;
       align-items: center;
       gap: 10px;
       cursor: pointer;
       padding: 10px 12px;
-      border-radius: 10px;
-      background: var(--card);
-      border: 1px solid var(--line);
       font-size: 13.5px;
-      transition: border-color .15s, background .15s;
-    }
-
-    .opt:hover {
-      border-color: var(--accent);
     }
 
     .opt input {
@@ -123,6 +127,40 @@
       height: 16px;
       accent-color: var(--accent);
       cursor: pointer;
+      flex: none;
+    }
+
+    .sub-fields {
+      display: none;
+      padding: 0 12px 12px 38px;
+      gap: 8px;
+    }
+
+    .opt-group.open .sub-fields {
+      display: grid;
+    }
+
+    .sub-fields input[type="text"] {
+      width: 100%;
+      padding: 8px 10px;
+      font: inherit;
+      font-size: 13px;
+      color: var(--fg);
+      background: var(--input);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      outline: none;
+    }
+
+    .sub-fields input[type="text"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .sub-tip {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.4;
     }
 
     label.msg-label {
@@ -218,17 +256,49 @@
 
       <form id="feedbackForm">
         <div class="reasons">
-          <label class="opt"><input type="checkbox" name="reason" value="no_longer_needed"> Không còn nhu cầu sử dụng
-            nữa</label>
-          <label class="opt"><input type="checkbox" name="reason" value="parse_issue"> Không nhận diện đúng một số định
-            dạng tiền tệ</label>
-          <label class="opt"><input type="checkbox" name="reason" value="popup_annoying"> Logo/popup hiện lên gây vướng
-            khi bôi đen văn bản</label>
-          <label class="opt"><input type="checkbox" name="reason" value="rate_mismatch"> Tỷ giá chưa khớp với ngân hàng
-            tôi thường dùng</label>
-          <label class="opt"><input type="checkbox" name="reason" value="site_bug"> Gặp lỗi hoặc không hoạt động trên
-            một số trang web</label>
-          <label class="opt"><input type="checkbox" name="reason" value="other"> Lý do khác</label>
+          <div class="opt-group">
+            <label class="opt"><input type="checkbox" name="reason" value="no_longer_needed"> Không còn nhu cầu sử dụng nữa</label>
+          </div>
+
+          <div class="opt-group">
+            <label class="opt"><input type="checkbox" name="reason" value="parse_issue"> Không nhận diện đúng một số định dạng tiền tệ</label>
+            <div class="sub-fields">
+              <input type="text" name="parse_currency" placeholder="Loại tiền / ký hiệu gì? (vd: USD, ¥, ₫, BTC...)">
+              <input type="text" name="parse_format" placeholder="Định dạng số bạn bôi đen như thế nào? (vd: 50.000,50 USD hoặc 1tr2)">
+              <input type="text" name="parse_site" placeholder="Trên trang web nào? (vd: amazon.com, shopee.vn...)">
+            </div>
+          </div>
+
+          <div class="opt-group">
+            <label class="opt"><input type="checkbox" name="reason" value="popup_annoying"> Logo/popup hiện lên gây vướng khi bôi đen văn bản</label>
+            <div class="sub-fields">
+              <div class="sub-tip">Gợi ý: Bạn có thể tắt mục "Đổi cả số không kèm đơn vị tiền" trong Cài đặt để tránh hiện nhầm.</div>
+              <input type="text" name="annoying_detail" placeholder="Bị vướng trên trang web nào hoặc trường hợp nào?">
+            </div>
+          </div>
+
+          <div class="opt-group">
+            <label class="opt"><input type="checkbox" name="reason" value="rate_mismatch"> Tỷ giá chưa khớp với ngân hàng tôi thường dùng</label>
+            <div class="sub-fields">
+              <input type="text" name="bank_name" placeholder="Chưa khớp với ngân hàng / nguồn nào? (vd: Vietcombank, Techcombank, Wise...)">
+              <input type="text" name="rate_pair" placeholder="Cặp tiền tệ nào bị lệch? (vd: USD → VND, JPY → VND...)">
+            </div>
+          </div>
+
+          <div class="opt-group">
+            <label class="opt"><input type="checkbox" name="reason" value="site_bug"> Gặp lỗi hoặc không hoạt động trên một số trang web</label>
+            <div class="sub-fields">
+              <input type="text" name="bug_site" placeholder="Không hoạt động / lỗi trên trang web nào? (vd: docs.google.com, facebook.com...)">
+              <input type="text" name="bug_detail" placeholder="Lỗi cụ thể là gì? (vd: Không hiện logo ₫, bị che chữ, sai vị trí...)">
+            </div>
+          </div>
+
+          <div class="opt-group">
+            <label class="opt"><input type="checkbox" name="reason" value="other"> Lý do khác</label>
+            <div class="sub-fields">
+              <input type="text" name="other_reason" placeholder="Lý do cụ thể của bạn là gì?">
+            </div>
+          </div>
         </div>
 
         <label class="msg-label" for="comment">Góp ý thêm cho chúng tôi (không bắt buộc):</label>
@@ -255,10 +325,19 @@
     const form = document.getElementById("feedbackForm");
     const submitBtn = document.getElementById("submitBtn");
 
+    // Hiện các câu hỏi chi tiết khi người dùng tích vào từng lý do
+    form.querySelectorAll('input[name="reason"]').forEach((cb) => {
+      cb.addEventListener("change", () => {
+        const group = cb.closest(".opt-group");
+        if (group) group.classList.toggle("open", cb.checked);
+      });
+    });
+
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       const reasons = Array.from(form.querySelectorAll('input[name="reason"]:checked')).map((el) => el.value);
       const comment = document.getElementById("comment").value.trim();
+      const getVal = (name) => (form.elements[name]?.value || "").trim();
 
       if (reasons.length === 0 && !comment) {
         alert("Bạn hãy chọn ít nhất 1 lý do hoặc nhập vài dòng góp ý nhé!");
@@ -278,6 +357,15 @@
               subject: "Góp ý khi gỡ cài đặt Extension Đổi tiền",
               from_name: "Extension Feedback",
               reasons: reasons.join(", ") || "Không chọn lý do cụ thể",
+              parse_currency: getVal("parse_currency"),
+              parse_format: getVal("parse_format"),
+              parse_site: getVal("parse_site"),
+              annoying_detail: getVal("annoying_detail"),
+              bank_name: getVal("bank_name"),
+              rate_pair: getVal("rate_pair"),
+              bug_site: getVal("bug_site"),
+              bug_detail: getVal("bug_detail"),
+              other_reason: getVal("other_reason"),
               comment: comment || "Không có góp ý thêm",
               time: new Date().toLocaleString("vi-VN")
             })
