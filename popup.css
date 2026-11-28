@@ -94,10 +94,26 @@ header {
   transition: border-color .15s, background .15s, transform .15s;
 }
 
-.theme-btn:hover {
+.theme-btn:hover,
+.theme-btn.active {
   border-color: var(--accent);
   background: var(--accent-soft);
   transform: scale(1.05);
+}
+
+.hidden {
+  display: none !important;
+}
+
+.sec-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.sec-row .sec {
+  margin: 0;
 }
 
 header h1 {

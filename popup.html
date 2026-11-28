@@ -18,12 +18,13 @@
       </div>
     </div>
     <div class="header-actions">
+      <button id="settingsBtn" class="theme-btn" type="button" title="Cài đặt">⚙️</button>
       <a id="rateBtn" class="theme-btn" target="_blank" rel="noopener noreferrer" title="Đánh giá trên Chrome Web Store">⭐</a>
       <button id="themeToggle" class="theme-btn" type="button" title="Chuyển giao diện Sáng / Tối">🌙</button>
     </div>
   </header>
 
-  <section class="panel">
+  <section class="panel" id="converterPanel">
     <label class="field">
       <span>Số tiền</span>
       <input id="amount" type="text" inputmode="decimal" autocomplete="off" placeholder="Nhập số tiền">
@@ -46,8 +47,11 @@
     </div>
   </section>
 
-  <section class="panel">
-    <div class="sec">Tùy chỉnh khi bôi đen trên web</div>
+  <section class="panel hidden" id="settingsPanel">
+    <div class="sec-row">
+      <div class="sec">Cài đặt khi bôi đen</div>
+      <button id="settingsBack" class="copy" type="button">← Xong</button>
+    </div>
 
     <div class="cols">
       <label class="field">
@@ -59,6 +63,10 @@
         <select id="vndTarget"></select>
       </label>
     </div>
+
+    <div class="sub-divider"></div>
+
+    <label class="check"><input type="checkbox" id="autoShow"> Hiện kết quả ngay (bỏ qua nút ₫)</label>
 
     <div class="sub-divider"></div>
 
@@ -74,10 +82,6 @@
         <select id="plainTo"></select>
       </label>
     </div>
-
-    <div class="sub-divider"></div>
-
-    <label class="check"><input type="checkbox" id="autoShow"> Hiện bảng quy đổi ngay khi bôi đen (bỏ qua nút ₫)</label>
   </section>
 
   <details class="donate">

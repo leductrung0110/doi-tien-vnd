@@ -214,7 +214,7 @@ async function init() {
   autoShowEl.checked = stored.autoShow === true;
 
   render();
-  amountEl.focus();
+  amountEl.focus({ preventScroll: true });
   amountEl.select();
 }
 
@@ -250,6 +250,18 @@ themeBtn.addEventListener("click", async () => {
   applyTheme(next);
   chrome.storage.local.set({ theme: next });
 });
+
+const settingsBtn = $("settingsBtn");
+const converterPanel = $("converterPanel");
+const settingsPanel = $("settingsPanel");
+function toggleSettings(show) {
+  const open = show !== undefined ? show : settingsPanel.classList.contains("hidden");
+  settingsPanel.classList.toggle("hidden", !open);
+  converterPanel.classList.toggle("hidden", open);
+  settingsBtn.classList.toggle("active", open);
+}
+settingsBtn.addEventListener("click", () => toggleSettings());
+$("settingsBack").addEventListener("click", () => toggleSettings(false));
 
 // Gắn link đánh giá trên Chrome Web Store (tự động lấy ID của extension hoặc điền link cố định nếu cần)
 const STORE_REVIEW_URL = "";
