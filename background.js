@@ -49,9 +49,14 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   }
 });
 
+// Đường dẫn trang khảo sát khi người dùng gỡ cài đặt (bắt buộc phải là https://, không dùng được chrome-extension://)
+// Hãy đưa file uninstall.html lên GitHub Pages / Netlify / Vercel (hoặc dùng link Google Form) rồi dán URL vào đây
+const UNINSTALL_URL = "";
+
 // Dọn dữ liệu của bản trước và mở trang hướng dẫn khi người dùng cài đặt lần đầu
 chrome.runtime.onInstalled.addListener((details) => {
   chrome.storage.local.remove(["oxrKey", "cache"]);
+  if (UNINSTALL_URL) chrome.runtime.setUninstallURL(UNINSTALL_URL);
   if (details.reason === "install") {
     chrome.tabs.create({ url: chrome.runtime.getURL("welcome.html") });
   }
