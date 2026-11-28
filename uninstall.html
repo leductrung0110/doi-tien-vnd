@@ -57,11 +57,37 @@
     .brand-bar {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 8px;
       margin-bottom: 14px;
       font-size: 13px;
       font-weight: 600;
       color: var(--muted);
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lang-btn {
+      height: 28px;
+      padding: 0 9px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--fg);
+      font: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+    }
+
+    .lang-btn:hover {
+      background: var(--subtle);
+      border-color: var(--muted);
     }
 
     .brand-mark {
@@ -259,81 +285,100 @@
 <body>
   <div class="container">
     <div class="brand-bar">
-      <span class="brand-mark">₫</span>
-      <span>Currency Converter</span>
+      <div class="brand-left">
+        <span class="brand-mark">₫</span>
+        <span data-i18n="brandName">Currency Converter</span>
+      </div>
+      <button id="langToggle" class="lang-btn" type="button" title="Switch to English">EN</button>
     </div>
 
     <main class="card">
       <div id="formWrap">
-        <h1>Rất tiếc khi thấy bạn rời đi</h1>
-        <p class="sub">Hãy cho chúng tôi biết lý do hoặc vấn đề bạn gặp phải để cải thiện tiện ích tốt hơn.</p>
+        <h1 data-i18n="title">Rất tiếc khi thấy bạn rời đi</h1>
+        <p class="sub" data-i18n="subtitle">Hãy cho chúng tôi biết lý do hoặc vấn đề bạn gặp phải để cải thiện tiện ích
+          tốt hơn.</p>
 
         <form id="feedbackForm">
           <div class="reasons">
             <div class="opt-group">
-              <label class="opt"><input type="checkbox" name="reason" value="no_longer_needed"> Không còn nhu cầu sử
-                dụng nữa</label>
+              <label class="opt">
+                <input type="checkbox" name="reason" value="no_longer_needed">
+                <span data-i18n="r1">Không còn nhu cầu sử dụng nữa</span>
+              </label>
             </div>
 
             <div class="opt-group">
-              <label class="opt"><input type="checkbox" name="reason" value="parse_issue"> Không nhận diện đúng một số
-                định dạng tiền tệ</label>
+              <label class="opt">
+                <input type="checkbox" name="reason" value="parse_issue">
+                <span data-i18n="r2">Không nhận diện đúng một số định dạng tiền tệ</span>
+              </label>
               <div class="sub-fields">
-                <input type="text" name="parse_currency" placeholder="Loại tiền / ký hiệu gì? (vd: USD, ¥, ₫, BTC...)">
-                <input type="text" name="parse_format"
+                <input type="text" name="parse_currency" data-i18n-ph="phParseCur"
+                  placeholder="Loại tiền / ký hiệu gì? (vd: USD, ¥, ₫, BTC...)">
+                <input type="text" name="parse_format" data-i18n-ph="phParseFmt"
                   placeholder="Định dạng số bạn bôi đen như thế nào? (vd: 50.000,50 USD hoặc 1tr2)">
-                <input type="text" name="parse_site" placeholder="Trên trang web nào? (vd: amazon.com, shopee.vn...)">
+                <input type="text" name="parse_site" data-i18n-ph="phParseSite"
+                  placeholder="Trên trang web nào? (vd: amazon.com, shopee.vn...)">
               </div>
             </div>
 
             <div class="opt-group">
-              <label class="opt"><input type="checkbox" name="reason" value="popup_annoying"> Logo/popup hiện lên gây
-                vướng khi bôi đen văn bản</label>
+              <label class="opt">
+                <input type="checkbox" name="reason" value="popup_annoying">
+                <span data-i18n="r3">Logo/popup hiện lên gây vướng khi bôi đen văn bản</span>
+              </label>
               <div class="sub-fields">
-                <div class="sub-tip">Gợi ý: Bạn có thể tắt mục "Đổi cả số không kèm đơn vị tiền" trong Cài đặt để tránh
-                  hiện nhầm.</div>
-                <input type="text" name="annoying_detail"
+                <div class="sub-tip" data-i18n="r3Tip">Gợi ý: Bạn có thể tắt mục "Đổi cả số không kèm đơn vị tiền" trong
+                  Cài đặt để tránh hiện nhầm.</div>
+                <input type="text" name="annoying_detail" data-i18n-ph="phAnnoying"
                   placeholder="Bị vướng trên trang web nào hoặc trường hợp nào?">
               </div>
             </div>
 
             <div class="opt-group">
-              <label class="opt"><input type="checkbox" name="reason" value="rate_mismatch"> Tỷ giá chưa khớp với ngân
-                hàng tôi thường dùng</label>
+              <label class="opt">
+                <input type="checkbox" name="reason" value="rate_mismatch">
+                <span data-i18n="r4">Tỷ giá chưa khớp với ngân hàng tôi thường dùng</span>
+              </label>
               <div class="sub-fields">
-                <input type="text" name="bank_name"
+                <input type="text" name="bank_name" data-i18n-ph="phBank"
                   placeholder="Chưa khớp với ngân hàng / nguồn nào? (vd: Vietcombank, Techcombank, Wise...)">
-                <input type="text" name="rate_pair"
+                <input type="text" name="rate_pair" data-i18n-ph="phPair"
                   placeholder="Cặp tiền tệ nào bị lệch? (vd: USD → VND, JPY → VND...)">
               </div>
             </div>
 
             <div class="opt-group">
-              <label class="opt"><input type="checkbox" name="reason" value="site_bug"> Gặp lỗi hoặc không hoạt động
-                trên một số trang web</label>
+              <label class="opt">
+                <input type="checkbox" name="reason" value="site_bug">
+                <span data-i18n="r5">Gặp lỗi hoặc không hoạt động trên một số trang web</span>
+              </label>
               <div class="sub-fields">
-                <input type="text" name="bug_site"
+                <input type="text" name="bug_site" data-i18n-ph="phBugSite"
                   placeholder="Không hoạt động / lỗi trên trang web nào? (vd: docs.google.com, facebook.com...)">
-                <input type="text" name="bug_detail"
+                <input type="text" name="bug_detail" data-i18n-ph="phBugDetail"
                   placeholder="Lỗi cụ thể là gì? (vd: Không hiện logo ₫, bị che chữ, sai vị trí...)">
               </div>
             </div>
 
             <div class="opt-group">
-              <label class="opt"><input type="checkbox" name="reason" value="other"> Lý do khác</label>
+              <label class="opt">
+                <input type="checkbox" name="reason" value="other">
+                <span data-i18n="r6">Lý do khác</span>
+              </label>
               <div class="sub-fields">
-                <input type="text" name="other_reason" placeholder="Lý do cụ thể của bạn là gì?">
+                <input type="text" name="other_reason" data-i18n-ph="phOther" placeholder="Lý do cụ thể của bạn là gì?">
               </div>
             </div>
           </div>
 
-          <label class="msg-label" for="comment">Góp ý thêm (không bắt buộc)</label>
-          <textarea id="comment" name="comment"
+          <label class="msg-label" for="comment" data-i18n="commentLabel">Góp ý thêm (không bắt buộc)</label>
+          <textarea id="comment" name="comment" data-i18n-ph="phComment"
             placeholder="Bạn muốn chúng tôi sửa lỗi hoặc bổ sung tính năng gì?"></textarea>
 
           <div class="actions">
-            <span class="note">Phản hồi được gửi ẩn danh.</span>
-            <button type="submit" id="submitBtn">Gửi góp ý</button>
+            <span class="note" data-i18n="anonNote">Phản hồi được gửi ẩn danh.</span>
+            <button type="submit" id="submitBtn" data-i18n="submitBtn">Gửi góp ý</button>
           </div>
         </form>
       </div>
@@ -345,8 +390,8 @@
             <polyline points="20 6 9 17 4 12" />
           </svg>
         </div>
-        <h2>Cảm ơn phản hồi của bạn</h2>
-        <p>Góp ý đã được ghi nhận để giúp chúng tôi hoàn thiện tiện ích tốt hơn.</p>
+        <h2 data-i18n="thanksTitle">Cảm ơn phản hồi của bạn</h2>
+        <p data-i18n="thanksDesc">Góp ý đã được ghi nhận để giúp chúng tôi hoàn thiện tiện ích tốt hơn.</p>
       </div>
     </main>
   </div>
@@ -354,6 +399,116 @@
   <script>
     const WEB3FORMS_ACCESS_KEY = "31e9fb09-009f-46ef-ab5c-b84c31fd1a17";
 
+    // ── i18n ──────────────────────────────────────────────────────────────────
+    const I18N = {
+      vi: {
+        brandName: "Currency Converter",
+        title: "Rất tiếc khi thấy bạn rời đi",
+        subtitle: "Hãy cho chúng tôi biết lý do hoặc vấn đề bạn gặp phải để cải thiện tiện ích tốt hơn.",
+        r1: "Không còn nhu cầu sử dụng nữa",
+        r2: "Không nhận diện đúng một số định dạng tiền tệ",
+        r3: "Logo/popup hiện lên gây vướng khi bôi đen văn bản",
+        r3Tip: "Gợi ý: Bạn có thể tắt mục \"Đổi cả số không kèm đơn vị tiền\" trong Cài đặt để tránh hiện nhầm.",
+        r4: "Tỷ giá chưa khớp với ngân hàng tôi thường dùng",
+        r5: "Gặp lỗi hoặc không hoạt động trên một số trang web",
+        r6: "Lý do khác",
+        phParseCur: "Loại tiền / ký hiệu gì? (vd: USD, ¥, ₫, BTC...)",
+        phParseFmt: "Định dạng số bạn bôi đen như thế nào? (vd: 50.000,50 USD hoặc 1tr2)",
+        phParseSite: "Trên trang web nào? (vd: amazon.com, shopee.vn...)",
+        phAnnoying: "Bị vướng trên trang web nào hoặc trường hợp nào?",
+        phBank: "Chưa khớp với ngân hàng / nguồn nào? (vd: Vietcombank, Techcombank, Wise...)",
+        phPair: "Cặp tiền tệ nào bị lệch? (vd: USD → VND, JPY → VND...)",
+        phBugSite: "Không hoạt động / lỗi trên trang web nào? (vd: docs.google.com, facebook.com...)",
+        phBugDetail: "Lỗi cụ thể là gì? (vd: Không hiện logo ₫, bị che chữ, sai vị trí...)",
+        phOther: "Lý do cụ thể của bạn là gì?",
+        commentLabel: "Góp ý thêm (không bắt buộc)",
+        phComment: "Bạn muốn chúng tôi sửa lỗi hoặc bổ sung tính năng gì?",
+        anonNote: "Phản hồi được gửi ẩn danh.",
+        submitBtn: "Gửi góp ý",
+        thanksTitle: "Cảm ơn phản hồi của bạn",
+        thanksDesc: "Góp ý đã được ghi nhận để giúp chúng tôi hoàn thiện tiện ích tốt hơn.",
+        validationMsg: "Vui lòng chọn ít nhất 1 lý do hoặc nhập góp ý trước khi gửi.",
+        sendingBtn: "Đang gửi…"
+      },
+      en: {
+        brandName: "Currency Converter",
+        title: "Sorry to see you go",
+        subtitle: "Tell us why you're leaving or what went wrong — your feedback helps us improve.",
+        r1: "No longer needed",
+        r2: "Didn't recognize certain currency formats",
+        r3: "The badge / popup gets in the way when highlighting text",
+        r3Tip: "Tip: You can disable \"Convert bare numbers without currency symbol\" in Settings to reduce false triggers.",
+        r4: "Exchange rate didn't match my bank or source",
+        r5: "Bugs or didn't work on certain websites",
+        r6: "Other reason",
+        phParseCur: "Which currency / symbol? (e.g. USD, ¥, ₫, BTC...)",
+        phParseFmt: "What format did you highlight? (e.g. 50,000.50 USD or 1.2M)",
+        phParseSite: "On which website? (e.g. amazon.com, ebay.com...)",
+        phAnnoying: "On which site or in what situation was it intrusive?",
+        phBank: "Which bank / source didn't match? (e.g. Chase, Wise, XE...)",
+        phPair: "Which currency pair was off? (e.g. USD → VND, JPY → VND...)",
+        phBugSite: "Which site didn't work / had a bug? (e.g. docs.google.com, reddit.com...)",
+        phBugDetail: "What exactly went wrong? (e.g. Badge didn't appear, overlapped text, wrong position...)",
+        phOther: "What was your specific reason?",
+        commentLabel: "Additional feedback (optional)",
+        phComment: "What should we fix or add?",
+        anonNote: "Feedback is sent anonymously.",
+        submitBtn: "Send feedback",
+        thanksTitle: "Thank you for your feedback",
+        thanksDesc: "Your response has been recorded and will help us make the extension better.",
+        validationMsg: "Please select at least one reason or enter feedback before sending.",
+        sendingBtn: "Sending…"
+      }
+    };
+
+    let LANG = "vi";
+    const langBtn = document.getElementById("langToggle");
+
+    function applyLang(lang) {
+      LANG = lang === "en" ? "en" : "vi";
+      const dict = I18N[LANG];
+      document.documentElement.lang = LANG;
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const k = el.dataset.i18n;
+        if (dict[k] !== undefined) el.textContent = dict[k];
+      });
+      document.querySelectorAll("[data-i18n-ph]").forEach((el) => {
+        const k = el.dataset.i18nPh;
+        if (dict[k] !== undefined) el.placeholder = dict[k];
+      });
+      langBtn.textContent = LANG === "en" ? "VI" : "EN";
+      langBtn.title = LANG === "en" ? "Chuyển sang Tiếng Việt" : "Switch to English";
+    }
+
+    function loadLang() {
+      try {
+        if (typeof chrome !== "undefined" && chrome.storage && chrome.storage.local) {
+          chrome.storage.local.get(["lang"], ({ lang }) => applyLang(lang));
+          return;
+        }
+      } catch (_) { }
+      applyLang(localStorage.getItem("lang"));
+    }
+
+    function saveLang(lang) {
+      try {
+        if (typeof chrome !== "undefined" && chrome.storage && chrome.storage.local) {
+          chrome.storage.local.set({ lang });
+          return;
+        }
+      } catch (_) { }
+      localStorage.setItem("lang", lang);
+    }
+
+    loadLang();
+
+    langBtn.addEventListener("click", () => {
+      const next = LANG === "en" ? "vi" : "en";
+      applyLang(next);
+      saveLang(next);
+    });
+
+    // ── Form logic ─────────────────────────────────────────────────────────────
     const form = document.getElementById("feedbackForm");
     const submitBtn = document.getElementById("submitBtn");
 
@@ -371,12 +526,12 @@
       const getVal = (name) => (form.elements[name]?.value || "").trim();
 
       if (reasons.length === 0 && !comment) {
-        alert("Vui lòng chọn ít nhất 1 lý do hoặc nhập góp ý trước khi gửi.");
+        alert(I18N[LANG].validationMsg);
         return;
       }
 
       submitBtn.disabled = true;
-      submitBtn.textContent = "Đang gửi…";
+      submitBtn.textContent = I18N[LANG].sendingBtn;
 
       if (WEB3FORMS_ACCESS_KEY) {
         try {
@@ -398,6 +553,7 @@
               bug_detail: getVal("bug_detail"),
               other_reason: getVal("other_reason"),
               comment: comment || "Không có góp ý thêm",
+              lang: LANG,
               time: new Date().toLocaleString("vi-VN")
             })
           });

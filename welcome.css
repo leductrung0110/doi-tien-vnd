@@ -99,6 +99,32 @@ body {
   transition: background .15s, border-color .15s;
 }
 
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lang-btn {
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--fg);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition: background .15s, border-color .15s;
+}
+
+.lang-btn:hover {
+  background: var(--subtle);
+  border-color: var(--muted);
+}
+
 .icon-btn:hover {
   background: var(--subtle);
   border-color: var(--muted);

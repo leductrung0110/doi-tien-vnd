@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Hướng dẫn sử dụng — Currency Converter</title>
+  <title data-i18n="docTitle">Hướng dẫn sử dụng — Currency Converter</title>
   <link rel="stylesheet" href="welcome.css">
 </head>
 
@@ -13,54 +13,58 @@
     <header class="topbar">
       <div class="brand">
         <img src="icons/icon32.png" alt="Currency Converter" class="brand-icon" width="24" height="24">
-        <span class="brand-name">Currency Converter</span>
+        <span class="brand-name" data-i18n="brandName">Currency Converter</span>
       </div>
-      <button id="themeToggle" class="icon-btn" type="button" title="Chuyển giao diện Sáng / Tối"
-        aria-label="Chuyển giao diện Sáng / Tối">
-        <svg class="ico-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-          stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
-        </svg>
-        <svg class="ico-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-          stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="4" />
-          <path d="M12 2v2" />
-          <path d="M12 20v2" />
-          <path d="m4.93 4.93 1.41 1.41" />
-          <path d="m17.66 17.66 1.41 1.41" />
-          <path d="M2 12h2" />
-          <path d="M20 12h2" />
-          <path d="m6.34 17.66-1.41 1.41" />
-          <path d="m19.07 4.93-1.41 1.41" />
-        </svg>
-      </button>
+      <div class="topbar-actions">
+        <button id="langToggle" class="lang-btn" type="button" title="Switch to English">EN</button>
+        <button id="themeToggle" class="icon-btn" type="button" title="Chuyển giao diện Sáng / Tối"
+          aria-label="Chuyển giao diện Sáng / Tối">
+          <svg class="ico-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+          </svg>
+          <svg class="ico-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2" />
+            <path d="M12 20v2" />
+            <path d="m4.93 4.93 1.41 1.41" />
+            <path d="m17.66 17.66 1.41 1.41" />
+            <path d="M2 12h2" />
+            <path d="M20 12h2" />
+            <path d="m6.34 17.66-1.41 1.41" />
+            <path d="m19.07 4.93-1.41 1.41" />
+          </svg>
+        </button>
+      </div>
     </header>
 
     <section class="intro">
-      <h1>Quy đổi tiền tệ trực tiếp khi duyệt web.</h1>
-      <p>Hỗ trợ 48 loại tiền tệ, nhận diện nhiều định dạng số và hoạt động cả khi mất mạng bằng dữ liệu lưu đệm.</p>
+      <h1 data-i18n="heroTitle">Quy đổi tiền tệ trực tiếp khi duyệt web.</h1>
+      <p data-i18n="heroDesc">Hỗ trợ 48 loại tiền tệ, nhận diện nhiều định dạng số và hoạt động cả khi mất mạng bằng dữ
+        liệu lưu đệm.</p>
     </section>
 
     <section class="section">
-      <div class="section-label">Bắt đầu nhanh</div>
+      <div class="section-label" data-i18n="quickStart">Bắt đầu nhanh</div>
       <div class="steps">
         <div class="step">
           <div class="step-idx">01</div>
-          <h3>Ghim lên thanh công cụ</h3>
-          <p>Mở biểu tượng mảnh ghép trên Chrome và chọn ghim <strong>Currency Converter</strong> để truy cập nhanh bộ
-            chuyển đổi.</p>
+          <h3 data-i18n="step1Title">Ghim lên thanh công cụ</h3>
+          <p data-i18n="step1Desc">Mở biểu tượng mảnh ghép trên Chrome và chọn ghim Currency Converter để truy cập nhanh
+            bộ chuyển đổi.</p>
         </div>
         <div class="step">
           <div class="step-idx">02</div>
-          <h3>Bôi đen để quy đổi</h3>
-          <p>Chọn bất kỳ số tiền nào trên trang web, bấm nút <strong>₫</strong> bên cạnh để xem kết quả quy đổi tức thì.
-          </p>
+          <h3 data-i18n="step2Title">Bôi đen để quy đổi</h3>
+          <p data-i18n="step2Desc">Chọn bất kỳ số tiền nào trên trang web, bấm nút ₫ bên cạnh để xem kết quả quy đổi tức
+            thì.</p>
         </div>
         <div class="step">
           <div class="step-idx">03</div>
-          <h3>Tùy chỉnh trong Cài đặt</h3>
-          <p>Bấm biểu tượng <strong>₫</strong> trên thanh công cụ để đổi ngôn ngữ, kích cỡ popup nổi hoặc chế độ hiện
-            kết quả ngay.</p>
+          <h3 data-i18n="step3Title">Tùy chỉnh trong Cài đặt</h3>
+          <p data-i18n="step3Desc">Bấm biểu tượng ₫ trên thanh công cụ để đổi ngôn ngữ, kích cỡ popup nổi hoặc chế độ
+            hiện kết quả ngay.</p>
         </div>
       </div>
     </section>
@@ -68,15 +72,15 @@
     <section class="section">
       <div class="section-head">
         <div>
-          <div class="section-label">Khu vực dùng thử</div>
-          <p class="section-desc">Bôi đen trực tiếp bất kỳ giá trị nào dưới đây rồi bấm biểu tượng <strong>₫</strong> để
-            kiểm tra.</p>
+          <div class="section-label" data-i18n="playgroundLabel">Khu vực dùng thử</div>
+          <p class="section-desc" data-i18n="playgroundDesc">Bôi đen trực tiếp bất kỳ giá trị nào dưới đây rồi bấm biểu
+            tượng ₫ để kiểm tra.</p>
         </div>
       </div>
 
       <div class="playground">
         <div class="pg-row">
-          <div class="pg-key">USD &amp; Định dạng số</div>
+          <div class="pg-key" data-i18n="rowUsd">USD &amp; Định dạng số</div>
           <div class="pg-vals">
             <span class="tok">$49.99</span>
             <span class="tok">50,000 USD</span>
@@ -86,7 +90,7 @@
         </div>
 
         <div class="pg-row">
-          <div class="pg-key">Ngoại tệ &amp; Tên gọi</div>
+          <div class="pg-key" data-i18n="rowForeign">Ngoại tệ &amp; Tên gọi</div>
           <div class="pg-vals">
             <span class="tok">120 EUR</span>
             <span class="tok">£85</span>
@@ -96,7 +100,7 @@
         </div>
 
         <div class="pg-row">
-          <div class="pg-key">Hậu tố &amp; Tiền Việt</div>
+          <div class="pg-key" data-i18n="rowSuffix">Hậu tố &amp; Tiền Việt</div>
           <div class="pg-vals">
             <span class="tok">1.2M USD</span>
             <span class="tok">2.5 triệu VND</span>
@@ -106,7 +110,7 @@
         </div>
 
         <div class="pg-row">
-          <div class="pg-key">Ký hiệu ¥ (JPY / CNY)</div>
+          <div class="pg-key" data-i18n="rowYen">Ký hiệu ¥ (JPY / CNY)</div>
           <div class="pg-vals">
             <span class="tok">¥5,000</span>
             <span class="tok">￥1,200</span>
@@ -114,17 +118,18 @@
         </div>
 
         <div class="pg-row pg-input-row">
-          <div class="pg-key">Bên trong ô nhập liệu</div>
+          <div class="pg-key" data-i18n="rowInput">Bên trong ô nhập liệu</div>
           <div class="pg-vals">
-            <input type="text" value="Giá sản phẩm khoảng $129.50 hoặc 3,500 JPY" aria-label="Ô nhập liệu dùng thử">
+            <input id="sampleInput" type="text" value="Giá sản phẩm khoảng $129.50 hoặc 3,500 JPY"
+              aria-label="Ô nhập liệu dùng thử">
           </div>
         </div>
       </div>
     </section>
 
     <footer class="footer">
-      <span>Nguồn tỷ giá: ExchangeRate-API (chỉ mang tính tham khảo).</span>
-      <span>Mọi cài đặt được lưu cục bộ trên trình duyệt của bạn.</span>
+      <span data-i18n="footRate">Nguồn tỷ giá: ExchangeRate-API (chỉ mang tính tham khảo).</span>
+      <span data-i18n="footPrivacy">Mọi cài đặt được lưu cục bộ trên trình duyệt của bạn.</span>
     </footer>
   </div>
 
