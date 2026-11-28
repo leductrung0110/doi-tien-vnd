@@ -1,24 +1,79 @@
-// ---------- Danh sách 48 loại tiền tệ hiển thị trong các ô chọn ----------
+// ---------- Danh sách 48 loại tiền tệ hiển thị trong các ô chọn (mã, tiếng Việt, tiếng Anh) ----------
 const CURRENCIES = [
-  ["VND", "Đồng Việt Nam"], ["USD", "Đô la Mỹ"], ["EUR", "Euro"], ["JPY", "Yên Nhật"],
-  ["CNY", "Nhân dân tệ (Trung Quốc)"], ["KRW", "Won Hàn Quốc"], ["THB", "Bạt Thái (Baht)"],
-  ["GBP", "Bảng Anh"], ["AUD", "Đô la Úc"], ["CAD", "Đô la Canada"], ["SGD", "Đô la Singapore"],
-  ["HKD", "Đô la Hồng Kông"], ["TWD", "Đô la Đài Loan"], ["CHF", "Franc Thụy Sĩ"],
-  ["NZD", "Đô la New Zealand"], ["MYR", "Ringgit Malaysia"], ["IDR", "Rupiah Indonesia"],
-  ["PHP", "Peso Philippines"], ["INR", "Rupee Ấn Độ"], ["RUB", "Rúp Nga"], ["AED", "Dirham UAE"],
-  ["SAR", "Riyal Ả Rập Xê Út"], ["QAR", "Riyal Qatar"], ["KWD", "Dinar Kuwait"],
-  ["SEK", "Krona Thụy Điển"], ["NOK", "Krone Na Uy"], ["DKK", "Krone Đan Mạch"],
-  ["PLN", "Złoty Ba Lan"], ["CZK", "Koruna Séc"], ["HUF", "Forint Hungary"], ["RON", "Leu Romania"],
-  ["UAH", "Hryvnia Ukraine"], ["TRY", "Lira Thổ Nhĩ Kỳ"], ["ILS", "Shekel Israel"],
-  ["EGP", "Bảng Ai Cập"], ["ZAR", "Rand Nam Phi"], ["NGN", "Naira Nigeria"],
-  ["BRL", "Real Brazil"], ["MXN", "Peso Mexico"], ["ARS", "Peso Argentina"],
-  ["CLP", "Peso Chile"], ["COP", "Peso Colombia"],
-  ["LAK", "Kíp Lào"], ["KHR", "Riel Campuchia"], ["MMK", "Kyat Myanmar"],
-  ["BND", "Đô la Brunei"], ["PKR", "Rupee Pakistan"], ["BDT", "Taka Bangladesh"]
+  ["VND", "Đồng Việt Nam", "Vietnamese Dong"], ["USD", "Đô la Mỹ", "US Dollar"],
+  ["EUR", "Euro", "Euro"], ["JPY", "Yên Nhật", "Japanese Yen"],
+  ["CNY", "Nhân dân tệ (Trung Quốc)", "Chinese Yuan"], ["KRW", "Won Hàn Quốc", "South Korean Won"],
+  ["THB", "Bạt Thái (Baht)", "Thai Baht"], ["GBP", "Bảng Anh", "British Pound"],
+  ["AUD", "Đô la Úc", "Australian Dollar"], ["CAD", "Đô la Canada", "Canadian Dollar"],
+  ["SGD", "Đô la Singapore", "Singapore Dollar"], ["HKD", "Đô la Hồng Kông", "Hong Kong Dollar"],
+  ["TWD", "Đô la Đài Loan", "Taiwan Dollar"], ["CHF", "Franc Thụy Sĩ", "Swiss Franc"],
+  ["NZD", "Đô la New Zealand", "New Zealand Dollar"], ["MYR", "Ringgit Malaysia", "Malaysian Ringgit"],
+  ["IDR", "Rupiah Indonesia", "Indonesian Rupiah"], ["PHP", "Peso Philippines", "Philippine Peso"],
+  ["INR", "Rupee Ấn Độ", "Indian Rupee"], ["RUB", "Rúp Nga", "Russian Ruble"],
+  ["AED", "Dirham UAE", "UAE Dirham"], ["SAR", "Riyal Ả Rập Xê Út", "Saudi Riyal"],
+  ["QAR", "Riyal Qatar", "Qatari Riyal"], ["KWD", "Dinar Kuwait", "Kuwaiti Dinar"],
+  ["SEK", "Krona Thụy Điển", "Swedish Krona"], ["NOK", "Krone Na Uy", "Norwegian Krone"],
+  ["DKK", "Krone Đan Mạch", "Danish Krone"], ["PLN", "Złoty Ba Lan", "Polish Zloty"],
+  ["CZK", "Koruna Séc", "Czech Koruna"], ["HUF", "Forint Hungary", "Hungarian Forint"],
+  ["RON", "Leu Romania", "Romanian Leu"], ["UAH", "Hryvnia Ukraine", "Ukrainian Hryvnia"],
+  ["TRY", "Lira Thổ Nhĩ Kỳ", "Turkish Lira"], ["ILS", "Shekel Israel", "Israeli Shekel"],
+  ["EGP", "Bảng Ai Cập", "Egyptian Pound"], ["ZAR", "Rand Nam Phi", "South African Rand"],
+  ["NGN", "Naira Nigeria", "Nigerian Naira"], ["BRL", "Real Brazil", "Brazilian Real"],
+  ["MXN", "Peso Mexico", "Mexican Peso"], ["ARS", "Peso Argentina", "Argentine Peso"],
+  ["CLP", "Peso Chile", "Chilean Peso"], ["COP", "Peso Colombia", "Colombian Peso"],
+  ["LAK", "Kíp Lào", "Lao Kip"], ["KHR", "Riel Campuchia", "Cambodian Riel"],
+  ["MMK", "Kyat Myanmar", "Myanmar Kyat"], ["BND", "Đô la Brunei", "Brunei Dollar"],
+  ["PKR", "Rupee Pakistan", "Pakistani Rupee"], ["BDT", "Taka Bangladesh", "Bangladeshi Taka"]
 ];
 
+const I18N = {
+  vi: {
+    appTitle: "Đổi tiền", tagline: "Tỷ giá trực tuyến",
+    amountLabel: "Số tiền", amountPlaceholder: "Nhập số tiền",
+    fromLabel: "Từ", toLabel: "Sang", swapTitle: "Đổi chiều",
+    loadingRates: "Đang tải tỷ giá…", enterAmount: "Nhập số tiền để xem kết quả.",
+    fetchErr: "Không lấy được tỷ giá. Kiểm tra kết nối mạng rồi mở lại nhé.",
+    settingsBtnTitle: "Cài đặt", rateBtnTitle: "Đánh giá trên Chrome Web Store",
+    settingsTitle: "Cài đặt", doneBtn: "← Xong", langLabel: "Ngôn ngữ / Language",
+    pageTargetLabel: "Ngoại tệ đổi sang", vndTargetLabel: "Tiền Việt đổi sang",
+    autoShowLabel: "Hiện kết quả ngay (bỏ qua nút ₫)",
+    plainOnLabel: "Đổi cả số không kèm đơn vị tiền", plainFromLabel: "Mặc định từ",
+    donateSummary: "☕ Mời tác giả ly cà phê",
+    donateDesc: "Nếu extension hữu ích, bạn có thể ủng hộ để duy trì và phát triển thêm:",
+    copyStk: "Sao chép STK", momoLabel: "Ví MoMo", qrHint: "Quét mã QR",
+    rateBy: "Tỷ giá bởi ", dataAt: "Dữ liệu lúc", compare: "Đối chiếu: ",
+    refNote: "Lưu ý: Tỷ giá chỉ mang tính tham khảo.",
+    copy: "Sao chép", copied: "Đã chép ✓",
+    justNow: "vừa xong", minsAgo: "phút trước", hoursAgo: "giờ trước", daysAgo: "ngày trước",
+    themeToLight: "Chuyển sang giao diện Sáng", themeToDark: "Chuyển sang giao diện Tối"
+  },
+  en: {
+    appTitle: "Currency Converter", tagline: "Live exchange rates",
+    amountLabel: "Amount", amountPlaceholder: "Enter amount",
+    fromLabel: "From", toLabel: "To", swapTitle: "Swap currencies",
+    loadingRates: "Loading exchange rates…", enterAmount: "Enter an amount to convert.",
+    fetchErr: "Unable to load rates. Check your internet connection and try again.",
+    settingsBtnTitle: "Settings", rateBtnTitle: "Rate on Chrome Web Store",
+    settingsTitle: "Settings", doneBtn: "← Done", langLabel: "Language / Ngôn ngữ",
+    pageTargetLabel: "Foreign currency to", vndTargetLabel: "VND converts to",
+    autoShowLabel: "Show result immediately (skip ₫ button)",
+    plainOnLabel: "Convert plain numbers (no currency symbol)", plainFromLabel: "Default from",
+    donateSummary: "☕ Buy the author a coffee",
+    donateDesc: "If you find this extension helpful, you can support its development:",
+    copyStk: "Copy account", momoLabel: "MoMo Wallet", qrHint: "Scan QR code",
+    rateBy: "Rates by ", dataAt: "Updated", compare: "Compare: ",
+    refNote: "Note: Exchange rates are for reference only.",
+    copy: "Copy", copied: "Copied ✓",
+    justNow: "just now", minsAgo: "min ago", hoursAgo: "hr ago", daysAgo: "days ago",
+    themeToLight: "Switch to Light mode", themeToDark: "Switch to Dark mode"
+  }
+};
+
+let LANG = "vi";
+const t = (k) => (I18N[LANG] || I18N.vi)[k] || k;
+
 const $ = (id) => document.getElementById(id);
-const amountEl = $("amount"), fromEl = $("from"), toEl = $("to"), targetEl = $("pageTarget"), vndTargetEl = $("vndTarget"), plainOnEl = $("plainOn"), plainFromEl = $("plainFrom"), plainToEl = $("plainTo"), autoShowEl = $("autoShow"), resultEl = $("result");
+const amountEl = $("amount"), fromEl = $("from"), toEl = $("to"), targetEl = $("pageTarget"), vndTargetEl = $("vndTarget"), plainOnEl = $("plainOn"), plainFromEl = $("plainFrom"), plainToEl = $("plainTo"), autoShowEl = $("autoShow"), langSelectEl = $("langSelect"), resultEl = $("result");
 
 let rates = null;
 let meta = {};
@@ -66,11 +121,11 @@ function fmtTime(ms) {
 }
 function ago(ms) {
   const m = Math.max(0, Math.round((Date.now() - ms) / 60000));
-  if (m < 1) return "vừa xong";
-  if (m < 60) return `${m} phút trước`;
+  if (m < 1) return t("justNow");
+  if (m < 60) return `${m} ${t("minsAgo")}`;
   const h = Math.round(m / 60);
-  if (h < 48) return `${h} giờ trước`;
-  return `${Math.round(h / 24)} ngày trước`;
+  if (h < 48) return `${h} ${t("hoursAgo")}`;
+  return `${Math.round(h / 24)} ${t("daysAgo")}`;
 }
 async function loadRates(opts) {
   try { return await chrome.runtime.sendMessage(Object.assign({ type: "getRates" }, opts || {})); }
@@ -92,7 +147,8 @@ function save() {
     plainOn: plainOnEl.checked,
     plainFrom: plainFromEl.value,
     plainTo: plainToEl.value,
-    autoShow: autoShowEl.checked
+    autoShow: autoShowEl.checked,
+    lang: langSelectEl.value
   });
 }
 
@@ -103,7 +159,7 @@ function render(note) {
   const from = fromEl.value, to = toEl.value;
   const amount = parseNumber(amountEl.value);
   if (!isFinite(amount)) {
-    resultEl.appendChild(mk("div", "loading", "Nhập số tiền để xem kết quả."));
+    resultEl.appendChild(mk("div", "loading", t("enterAmount")));
     return;
   }
 
@@ -112,12 +168,12 @@ function render(note) {
 
   resultEl.appendChild(mk("div", "src", `${fmt(amount, from)} ${from} =`));
   resultEl.appendChild(mk("div", "out", `${fmt(total, to)} ${to}`));
-  const w = to === "VND" ? words(total) : "";
+  const w = to === "VND" && LANG === "vi" ? words(total) : "";
   if (w) resultEl.appendChild(mk("div", "words", w));
   resultEl.appendChild(mk("div", "rate", `1 ${from} = ${fmtRate(rate)} ${to}`));
 
   const info = mk("div", "meta");
-  const srcLine = mk("div", "", "Tỷ giá bởi ");
+  const srcLine = mk("div", "", t("rateBy"));
   const srcLink = mk("a", "glink", "ExchangeRate-API");
   srcLink.href = "https://www.exchangerate-api.com";
   srcLink.target = "_blank";
@@ -125,10 +181,10 @@ function render(note) {
   srcLine.appendChild(srcLink);
   info.appendChild(srcLine);
   const dt = meta.dataTime || meta.t;
-  info.appendChild(mk("div", "", `Dữ liệu lúc ${fmtTime(dt)} (${ago(dt)})`));
+  info.appendChild(mk("div", "", `${t("dataAt")} ${fmtTime(dt)} (${ago(dt)})`));
   if (meta.warning) info.appendChild(mk("div", "warn", "⚠ " + meta.warning));
   if (note) info.appendChild(mk("div", "", note));
-  const cmp = mk("div", "", "Đối chiếu: ");
+  const cmp = mk("div", "", t("compare"));
   const addLink = (label, href) => {
     const a = mk("a", "glink", label);
     a.href = href; a.target = "_blank"; a.rel = "noopener noreferrer";
@@ -141,17 +197,17 @@ function render(note) {
     addLink("Wise ↗", `https://wise.com/vn/currency-converter/${from.toLowerCase()}-to-${to.toLowerCase()}-rate${q}`);
   }
   info.appendChild(cmp);
-  info.appendChild(mk("div", "", "Lưu ý: Tỷ giá chỉ mang tính tham khảo."));
+  info.appendChild(mk("div", "", t("refNote")));
   resultEl.appendChild(info);
 
   const row = mk("div", "btnrow");
-  const copy = mk("button", "copy", "Sao chép");
+  const copy = mk("button", "copy", t("copy"));
   copy.type = "button";
   copy.addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(fmt(total, to));
-      copy.textContent = "Đã chép ✓";
-      setTimeout(() => (copy.textContent = "Sao chép"), 1200);
+      copy.textContent = t("copied");
+      setTimeout(() => (copy.textContent = t("copy")), 1200);
     } catch (e) { /* bỏ qua */ }
   });
   row.appendChild(copy);
@@ -159,13 +215,28 @@ function render(note) {
 }
 
 function fillSelect(sel, list) {
+  const prev = sel.value;
   sel.textContent = "";
-  list.forEach(([code, name]) => {
+  const idx = LANG === "en" ? 2 : 1;
+  list.forEach((item) => {
     const o = document.createElement("option");
-    o.value = code;
-    o.textContent = `${code} — ${name}`;
+    o.value = item[0];
+    o.textContent = `${item[0]} — ${item[idx] || item[1]}`;
     sel.appendChild(o);
   });
+  if (prev) sel.value = prev;
+}
+
+function applyLang(lang) {
+  LANG = lang === "en" ? "en" : "vi";
+  document.documentElement.lang = LANG;
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    el.textContent = t(el.dataset.i18n);
+  });
+  amountEl.placeholder = t("amountPlaceholder");
+  $("swap").title = t("swapTitle");
+  $("settingsBtn").title = t("settingsBtnTitle");
+  $("rateBtn").title = t("rateBtnTitle");
 }
 
 // ---------- Chuyển đổi giao diện Sáng / Tối ----------
@@ -179,12 +250,15 @@ function applyTheme(saved) {
   if (saved === "dark" || saved === "light") document.documentElement.setAttribute("data-theme", saved);
   else document.documentElement.removeAttribute("data-theme");
   themeBtn.textContent = mode === "dark" ? "☀️" : "🌙";
-  themeBtn.title = mode === "dark" ? "Chuyển sang giao diện Sáng" : "Chuyển sang giao diện Tối";
+  themeBtn.title = mode === "dark" ? t("themeToLight") : t("themeToDark");
 }
 
 // ---------- Khởi tạo popup: lấy tỷ giá, điền danh sách tiền tệ và khôi phục cài đặt ----------
 async function init() {
-  const stored = await chrome.storage.local.get(["popupState", "pageTarget", "vndTarget", "plainOn", "plainFrom", "plainTo", "autoShow", "theme"]);
+  const stored = await chrome.storage.local.get(["popupState", "pageTarget", "vndTarget", "plainOn", "plainFrom", "plainTo", "autoShow", "theme", "lang"]);
+  LANG = stored.lang === "en" ? "en" : "vi";
+  langSelectEl.value = LANG;
+  applyLang(LANG);
   applyTheme(stored.theme);
   const state = Object.assign({ amount: "100", from: "USD", to: "VND" }, stored.popupState || {});
 
@@ -192,7 +266,7 @@ async function init() {
   const resp = await loadRates();
   if (!resp || !resp.ok) {
     resultEl.textContent = "";
-    resultEl.appendChild(mk("div", "error", "Không lấy được tỷ giá. Kiểm tra kết nối mạng rồi mở lại nhé."));
+    resultEl.appendChild(mk("div", "error", t("fetchErr")));
     fillSelect(fromEl, CURRENCIES); fillSelect(toEl, CURRENCIES); fillSelect(targetEl, CURRENCIES); fillSelect(vndTargetEl, CURRENCIES); fillSelect(plainFromEl, CURRENCIES); fillSelect(plainToEl, CURRENCIES);
     return;
   }
@@ -230,6 +304,14 @@ plainOnEl.addEventListener("change", () => {
 plainFromEl.addEventListener("change", save);
 plainToEl.addEventListener("change", save);
 autoShowEl.addEventListener("change", save);
+langSelectEl.addEventListener("change", () => {
+  applyLang(langSelectEl.value);
+  applyTheme(document.documentElement.getAttribute("data-theme"));
+  const list = rates ? CURRENCIES.filter(([c]) => rates[c]) : CURRENCIES;
+  fillSelect(fromEl, list); fillSelect(toEl, list); fillSelect(targetEl, list); fillSelect(vndTargetEl, list); fillSelect(plainFromEl, list); fillSelect(plainToEl, list);
+  render();
+  save();
+});
 $("swap").addEventListener("click", () => {
   const t = fromEl.value;
   fromEl.value = toEl.value;
@@ -240,8 +322,8 @@ $("copyStk").addEventListener("click", async () => {
   const btn = $("copyStk");
   try {
     await navigator.clipboard.writeText($("bankAcc").textContent.trim());
-    btn.textContent = "Đã chép ✓";
-    setTimeout(() => (btn.textContent = "Sao chép"), 1200);
+    btn.textContent = t("copied");
+    setTimeout(() => (btn.textContent = t("copyStk")), 1200);
   } catch (e) { /* bỏ qua */ }
 });
 themeBtn.addEventListener("click", async () => {

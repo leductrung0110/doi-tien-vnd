@@ -6,12 +6,14 @@
   const PLAIN = { on: true, from: "USD", to: "VND" };
   let THEME = ""; // "light" | "dark" | "" (theo hệ thống)
   let AUTO_SHOW = false; // false: hiện logo ₫ trước (mặc định); true: hiện thẳng bảng quy đổi
+  let LANG = "vi"; // "vi" | "en"
   const applyPlain = (st) => {
     if (!st) return;
     if (st.plainOn !== undefined) PLAIN.on = st.plainOn !== false;
     if (st.plainFrom) PLAIN.from = st.plainFrom;
     if (st.plainTo) PLAIN.to = st.plainTo;
     if (st.autoShow !== undefined) AUTO_SHOW = st.autoShow === true;
+    if (st.lang) LANG = st.lang === "en" ? "en" : "vi";
     if (st.theme !== undefined) {
       THEME = st.theme || "";
       if (host) {
@@ -21,11 +23,11 @@
     }
   };
   try {
-    chrome.storage.local.get(["plainOn", "plainFrom", "plainTo", "autoShow", "theme"]).then(applyPlain);
+    chrome.storage.local.get(["plainOn", "plainFrom", "plainTo", "autoShow", "theme", "lang"]).then(applyPlain);
     chrome.storage.onChanged.addListener((changes, area) => {
       if (area !== "local") return;
       const st = {};
-      ["plainOn", "plainFrom", "plainTo", "autoShow", "theme"].forEach((k) => { if (changes[k]) st[k] = changes[k].newValue; });
+      ["plainOn", "plainFrom", "plainTo", "autoShow", "theme", "lang"].forEach((k) => { if (changes[k]) st[k] = changes[k].newValue; });
       applyPlain(st);
     });
   } catch (e) { /* ngoài môi trường extension */ }
@@ -232,11 +234,11 @@
     if (label) row.appendChild(el("div", "label", label));
     row.appendChild(el("div", "orig", `${fmtOrig(amount)} ${cur}`));
     row.appendChild(el("div", "vnd", fmtTarget(total, tgt)));
-    const w = tgt === "VND" ? words(total) : "";
+    const w = tgt === "VND" && LANG === "vi" ? words(total) : "";
     if (w) row.appendChild(el("div", "sub", w));
     row.appendChild(el("div", "sub", `1 ${cur} = ${fmtTarget(rate, tgt)}`));
 
-    const cmp = el("div", "cmp", "Đối chiếu: ");
+    const cmp = el("div", "cmp", LANG === "en" ? "Compare: " : "Đối chiếu: ");
     const addLink = (label, href) => {
       const a = el("a", "", label);
       a.href = href;
@@ -307,9 +309,10 @@
     }
 
     try {
-      const st = await chrome.storage.local.get(["pageTarget", "vndTarget"]);
+      const st = await chrome.storage.local.get(["pageTarget", "vndTarget", "lang"]);
       TARGET = st.pageTarget || "VND";
       VND_TARGET = st.vndTarget || "USD";
+      if (st.lang) LANG = st.lang === "en" ? "en" : "vi";
       if (resp && resp.ok) {
         if (!resp.data.rates[TARGET]) TARGET = "VND";
         if (!resp.data.rates[VND_TARGET]) VND_TARGET = "USD";
@@ -318,12 +321,12 @@
 
     const box = el("div", "box");
     if (!resp || !resp.ok) {
-      box.appendChild(el("div", "err", "Không lấy được tỷ giá. Kiểm tra kết nối mạng nhé."));
+      box.appendChild(el("div", "err", LANG === "en" ? "Unable to fetch rates. Please check your connection." : "Không lấy được tỷ giá. Kiểm tra kết nối mạng nhé."));
     } else {
       const { rates, t, dataTime, source, warning } = resp.data;
       if (money.plain) {
         if (!rates[PLAIN.from] || !rates[PLAIN.to]) {
-          box.appendChild(el("div", "err", "Chưa hỗ trợ loại tiền đã chọn."));
+          box.appendChild(el("div", "err", LANG === "en" ? "Selected currency is not supported." : "Chưa hỗ trợ loại tiền đã chọn."));
         } else {
           box.appendChild(buildRow(money.amount, PLAIN.from, rates, null, PLAIN.to));
         }
@@ -331,10 +334,12 @@
         // Ký hiệu ¥ dùng chung cho Yên Nhật và Nhân dân tệ → hiện cả hai
         const zhFirst = /^zh/i.test(document.documentElement.lang || "") || /[\u4e00-\u9fff]/.test(document.title);
         const order = zhFirst ? ["CNY", "JPY"] : ["JPY", "CNY"];
-        const names = { JPY: "Nếu là Yên Nhật (JPY)", CNY: "Nếu là Nhân dân tệ (CNY)" };
+        const names = LANG === "en"
+          ? { JPY: "If Japanese Yen (JPY)", CNY: "If Chinese Yuan (CNY)" }
+          : { JPY: "Nếu là Yên Nhật (JPY)", CNY: "Nếu là Nhân dân tệ (CNY)" };
         order.forEach((c) => box.appendChild(buildRow(money.amount, c, rates, names[c])));
       } else if (!rates[money.cur] || !rates[targetFor(money.cur)]) {
-        box.appendChild(el("div", "err", `Chưa hỗ trợ tiền tệ ${money.cur}.`));
+        box.appendChild(el("div", "err", LANG === "en" ? `Currency ${money.cur} is not supported.` : `Chưa hỗ trợ tiền tệ ${money.cur}.`));
       } else {
         box.appendChild(buildRow(money.amount, money.cur, rates));
       }
@@ -346,7 +351,8 @@
       srcA.target = "_blank";
       srcA.rel = "noopener noreferrer";
       srcA.style.cssText = "color:inherit;text-decoration:underline;";
-      foot.append(srcA, document.createTextNode(` · ${pad(d.getHours())}:${pad(d.getMinutes())} ${pad(d.getDate())}/${pad(d.getMonth() + 1)} · tham khảo`));
+      const refSuffix = LANG === "en" ? "reference only" : "tham khảo";
+      foot.append(srcA, document.createTextNode(` · ${pad(d.getHours())}:${pad(d.getMinutes())} ${pad(d.getDate())}/${pad(d.getMonth() + 1)} · ${refSuffix}`));
       box.appendChild(foot);
       if (warning) box.appendChild(el("div", "sub", "⚠ " + warning));
     }
@@ -428,8 +434,9 @@
     if (!rect || (!rect.width && !rect.height)) return;
 
     try {
-      const st = await chrome.storage.local.get("autoShow");
+      const st = await chrome.storage.local.get(["autoShow", "lang"]);
       if (st.autoShow !== undefined) AUTO_SHOW = st.autoShow === true;
+      if (st.lang) LANG = st.lang === "en" ? "en" : "vi";
     } catch (e) { /* ngoài môi trường extension */ }
 
     if (AUTO_SHOW) {
@@ -438,7 +445,7 @@
     }
 
     const badge = el("button", "badge", "₫");
-    badge.title = "Đổi sang tiền Việt";
+    badge.title = LANG === "en" ? "Convert currency" : "Đổi sang tiền Việt";
     badge.addEventListener("mousedown", (e) => e.preventDefault()); // giữ nguyên vùng bôi đen
     badge.addEventListener("click", (e) => {
       e.preventDefault();
