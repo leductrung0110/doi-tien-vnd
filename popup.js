@@ -248,5 +248,9 @@ themeBtn.addEventListener("click", async () => {
   chrome.storage.local.set({ theme: next });
 });
 
+// Gắn link đánh giá trên Chrome Web Store (tự động lấy ID của extension hoặc điền link cố định nếu cần)
+const STORE_REVIEW_URL = "";
+$("rateBtn").href = STORE_REVIEW_URL || `https://chromewebstore.google.com/detail/${chrome.runtime.id}/reviews`;
+
 init();
 

@@ -71,12 +71,19 @@ header {
   gap: 10px;
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .theme-btn {
   width: 32px;
   height: 32px;
   border-radius: 9px;
   cursor: pointer;
   font-size: 15px;
+  text-decoration: none;
   background: var(--surface);
   border: 1px solid var(--line);
   color: var(--fg);
