@@ -1,18 +1,26 @@
 (() => {
-  // ---------- Cài đặt cho trường hợp chỉ bôi đen một con số (không kèm ký hiệu tiền) ----------
+  // ---------- Cài đặt cho trường hợp chỉ bôi đen một con số & giao diện Sáng/Tối ----------
   const PLAIN = { on: true, from: "USD", to: "VND" };
+  let THEME = ""; // "light" | "dark" | "" (theo hệ thống)
   const applyPlain = (st) => {
     if (!st) return;
     if (st.plainOn !== undefined) PLAIN.on = st.plainOn !== false;
     if (st.plainFrom) PLAIN.from = st.plainFrom;
     if (st.plainTo) PLAIN.to = st.plainTo;
+    if (st.theme !== undefined) {
+      THEME = st.theme || "";
+      if (host) {
+        if (THEME) host.setAttribute("data-theme", THEME);
+        else host.removeAttribute("data-theme");
+      }
+    }
   };
   try {
-    chrome.storage.local.get(["plainOn", "plainFrom", "plainTo"]).then(applyPlain);
+    chrome.storage.local.get(["plainOn", "plainFrom", "plainTo", "theme"]).then(applyPlain);
     chrome.storage.onChanged.addListener((changes, area) => {
       if (area !== "local") return;
       const st = {};
-      ["plainOn", "plainFrom", "plainTo"].forEach((k) => { if (changes[k]) st[k] = changes[k].newValue; });
+      ["plainOn", "plainFrom", "plainTo", "theme"].forEach((k) => { if (changes[k]) st[k] = changes[k].newValue; });
       applyPlain(st);
     });
   } catch (e) { /* ngoài môi trường extension */ }
@@ -174,11 +182,15 @@
       animation: popIn .14s ease-out;
     }
     @media (prefers-color-scheme: dark) {
-      .box { background: #1a1d24; color: #f1f5f9; border-color: #2d3340; box-shadow: 0 12px 32px rgba(0, 0, 0, .45); }
-      .sub, .foot { color: #94a3b8 !important; }
-      .foot { border-top-color: #2d3340 !important; }
-      .row + .row { border-top-color: #2d3340 !important; }
+      :host(:not([data-theme="light"])) .box { background: #1a1d24; color: #f1f5f9; border-color: #2d3340; box-shadow: 0 12px 32px rgba(0, 0, 0, .45); }
+      :host(:not([data-theme="light"])) .sub, :host(:not([data-theme="light"])) .foot { color: #94a3b8 !important; }
+      :host(:not([data-theme="light"])) .foot { border-top-color: #2d3340 !important; }
+      :host(:not([data-theme="light"])) .row + .row { border-top-color: #2d3340 !important; }
     }
+    :host([data-theme="dark"]) .box { background: #1a1d24; color: #f1f5f9; border-color: #2d3340; box-shadow: 0 12px 32px rgba(0, 0, 0, .45); }
+    :host([data-theme="dark"]) .sub, :host([data-theme="dark"]) .foot { color: #94a3b8 !important; }
+    :host([data-theme="dark"]) .foot { border-top-color: #2d3340 !important; }
+    :host([data-theme="dark"]) .row + .row { border-top-color: #2d3340 !important; }
     .row + .row { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #e2e8f0; }
     .orig { font-size: 12px; color: #64748b; font-variant-numeric: tabular-nums; }
     .sub, .foot { color: #64748b; font-size: 11.5px; font-variant-numeric: tabular-nums; }
@@ -186,12 +198,16 @@
       font-size: 23px; font-weight: 700; margin: 2px 0; color: #059669;
       font-variant-numeric: tabular-nums; letter-spacing: -0.02em;
     }
-    @media (prefers-color-scheme: dark) { .vnd { color: #34d399; } .orig { color: #94a3b8; } }
+    @media (prefers-color-scheme: dark) { :host(:not([data-theme="light"])) .vnd { color: #34d399; } :host(:not([data-theme="light"])) .orig { color: #94a3b8; } }
+    :host([data-theme="dark"]) .vnd { color: #34d399; }
+    :host([data-theme="dark"]) .orig { color: #94a3b8; }
     .label { font-size: 11px; font-weight: 700; color: #d97706; margin-bottom: 3px; text-transform: uppercase; letter-spacing: 0.02em; }
     .cmp { font-size: 11.5px; color: #64748b; margin-top: 5px; }
     .cmp a { color: #059669; text-decoration: none; font-weight: 600; }
     .cmp a:hover { text-decoration: underline; }
-    @media (prefers-color-scheme: dark) { .cmp { color: #94a3b8; } .cmp a { color: #34d399; } }
+    @media (prefers-color-scheme: dark) { :host(:not([data-theme="light"])) .cmp { color: #94a3b8; } :host(:not([data-theme="light"])) .cmp a { color: #34d399; } }
+    :host([data-theme="dark"]) .cmp { color: #94a3b8; }
+    :host([data-theme="dark"]) .cmp a { color: #34d399; }
     .foot { margin-top: 10px; padding-top: 8px; border-top: 1px solid #e2e8f0; }
     .err { color: #dc2626; font-weight: 500; }
   `;
@@ -237,6 +253,7 @@
     closePopup();
     host = document.createElement("div");
     host.id = "doi-tien-vnd-host";
+    if (THEME) host.setAttribute("data-theme", THEME);
     host.style.cssText = "position:absolute;z-index:2147483647;left:0;top:0;" + (hidden ? "visibility:hidden;" : "");
     const root = host.attachShadow({ mode: "open" });
     const style = document.createElement("style");

@@ -14,8 +14,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  /* ---------- Biến màu giao diện Sáng / Tối ---------- */
-:root {
+  :root:not([data-theme="light"]) {
     --bg: #111318;
     --surface: #1a1d24;
     --card: #21262e;
@@ -28,6 +27,20 @@
     --input: #252a34;
     --shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
   }
+}
+
+:root[data-theme="dark"] {
+  --bg: #111318;
+  --surface: #1a1d24;
+  --card: #21262e;
+  --fg: #f1f5f9;
+  --muted: #94a3b8;
+  --line: #2d3340;
+  --accent: #34d399;
+  --accent-2: #10b981;
+  --accent-soft: rgba(52, 211, 153, 0.14);
+  --input: #252a34;
+  --shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
 }
 
 * {
@@ -56,6 +69,28 @@ header {
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+.theme-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  cursor: pointer;
+  font-size: 15px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--fg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow);
+  transition: border-color .15s, background .15s, transform .15s;
+}
+
+.theme-btn:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  transform: scale(1.05);
 }
 
 header h1 {
@@ -403,9 +438,13 @@ select:focus {
 }
 
 @media (prefers-color-scheme: dark) {
-  .pill.momo {
+  :root:not([data-theme="light"]) .pill.momo {
     color: #f472b6;
   }
+}
+
+:root[data-theme="dark"] .pill.momo {
+  color: #f472b6;
 }
 
 .donate-acc {

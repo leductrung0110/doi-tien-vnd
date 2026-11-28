@@ -167,9 +167,24 @@ function fillSelect(sel, list) {
   });
 }
 
+// ---------- Chuyển đổi giao diện Sáng / Tối ----------
+const themeBtn = $("themeToggle");
+function getEffectiveTheme(saved) {
+  if (saved === "dark" || saved === "light") return saved;
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+function applyTheme(saved) {
+  const mode = getEffectiveTheme(saved);
+  if (saved === "dark" || saved === "light") document.documentElement.setAttribute("data-theme", saved);
+  else document.documentElement.removeAttribute("data-theme");
+  themeBtn.textContent = mode === "dark" ? "☀️" : "🌙";
+  themeBtn.title = mode === "dark" ? "Chuyển sang giao diện Sáng" : "Chuyển sang giao diện Tối";
+}
+
 // ---------- Khởi tạo popup: lấy tỷ giá, điền danh sách tiền tệ và khôi phục cài đặt ----------
 async function init() {
-  const stored = await chrome.storage.local.get(["popupState", "pageTarget", "vndTarget", "plainOn", "plainFrom", "plainTo"]);
+  const stored = await chrome.storage.local.get(["popupState", "pageTarget", "vndTarget", "plainOn", "plainFrom", "plainTo", "theme"]);
+  applyTheme(stored.theme);
   const state = Object.assign({ amount: "100", from: "USD", to: "VND" }, stored.popupState || {});
 
   // Tải tỷ giá trước để chỉ hiện những loại tiền có tỷ giá
@@ -225,6 +240,12 @@ $("copyStk").addEventListener("click", async () => {
     btn.textContent = "Đã chép ✓";
     setTimeout(() => (btn.textContent = "Sao chép"), 1200);
   } catch (e) { /* bỏ qua */ }
+});
+themeBtn.addEventListener("click", async () => {
+  const { theme } = await chrome.storage.local.get("theme");
+  const next = getEffectiveTheme(theme) === "dark" ? "light" : "dark";
+  applyTheme(next);
+  chrome.storage.local.set({ theme: next });
 });
 
 init();
