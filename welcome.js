@@ -1,5 +1,6 @@
 // Đồng bộ giao diện Sáng / Tối của trang hướng dẫn với cài đặt extension
 const themeBtn = document.getElementById("themeToggle");
+const hasExtStorage = typeof chrome !== "undefined" && chrome.storage && chrome.storage.local;
 
 function getEffectiveTheme(saved) {
   if (saved === "dark" || saved === "light") return saved;
@@ -11,16 +12,33 @@ function applyTheme(saved) {
   if (saved === "dark" || saved === "light") document.documentElement.setAttribute("data-theme", saved);
   else document.documentElement.removeAttribute("data-theme");
   themeBtn.textContent = mode === "dark" ? "☀️" : "🌙";
+  themeBtn.title = mode === "dark" ? "Chuyển sang giao diện Sáng" : "Chuyển sang giao diện Tối";
 }
 
-chrome.storage.local.get("theme").then(({ theme }) => applyTheme(theme));
-chrome.storage.onChanged.addListener((changes, area) => {
-  if (area === "local" && changes.theme) applyTheme(changes.theme.newValue);
-});
+async function loadSavedTheme() {
+  if (hasExtStorage) {
+    const { theme } = await chrome.storage.local.get("theme");
+    return theme;
+  }
+  return localStorage.getItem("theme");
+}
+
+function saveTheme(next) {
+  if (hasExtStorage) chrome.storage.local.set({ theme: next });
+  else localStorage.setItem("theme", next);
+}
+
+loadSavedTheme().then(applyTheme).catch(() => applyTheme(null));
+
+if (hasExtStorage) {
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area === "local" && changes.theme) applyTheme(changes.theme.newValue);
+  });
+}
 
 themeBtn.addEventListener("click", async () => {
-  const { theme } = await chrome.storage.local.get("theme");
-  const next = getEffectiveTheme(theme) === "dark" ? "light" : "dark";
+  const current = await loadSavedTheme().catch(() => document.documentElement.getAttribute("data-theme"));
+  const next = getEffectiveTheme(current) === "dark" ? "light" : "dark";
   applyTheme(next);
-  chrome.storage.local.set({ theme: next });
+  saveTheme(next);
 });
