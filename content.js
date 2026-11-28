@@ -1,12 +1,17 @@
 (() => {
+  if (window.__doiTienVndInit) return;
+  window.__doiTienVndInit = true;
+
   // ---------- Cài đặt cho trường hợp chỉ bôi đen một con số & giao diện Sáng/Tối ----------
   const PLAIN = { on: true, from: "USD", to: "VND" };
   let THEME = ""; // "light" | "dark" | "" (theo hệ thống)
+  let AUTO_SHOW = false; // false: hiện logo ₫ trước (mặc định); true: hiện thẳng bảng quy đổi
   const applyPlain = (st) => {
     if (!st) return;
     if (st.plainOn !== undefined) PLAIN.on = st.plainOn !== false;
     if (st.plainFrom) PLAIN.from = st.plainFrom;
     if (st.plainTo) PLAIN.to = st.plainTo;
+    if (st.autoShow !== undefined) AUTO_SHOW = st.autoShow === true;
     if (st.theme !== undefined) {
       THEME = st.theme || "";
       if (host) {
@@ -16,11 +21,11 @@
     }
   };
   try {
-    chrome.storage.local.get(["plainOn", "plainFrom", "plainTo", "theme"]).then(applyPlain);
+    chrome.storage.local.get(["plainOn", "plainFrom", "plainTo", "autoShow", "theme"]).then(applyPlain);
     chrome.storage.onChanged.addListener((changes, area) => {
       if (area !== "local") return;
       const st = {};
-      ["plainOn", "plainFrom", "plainTo", "theme"].forEach((k) => { if (changes[k]) st[k] = changes[k].newValue; });
+      ["plainOn", "plainFrom", "plainTo", "autoShow", "theme"].forEach((k) => { if (changes[k]) st[k] = changes[k].newValue; });
       applyPlain(st);
     });
   } catch (e) { /* ngoài môi trường extension */ }
@@ -411,8 +416,8 @@
     return { text, getRect: () => range.getBoundingClientRect() };
   }
 
-  // Bước 1: bôi đen số tiền → chỉ hiện logo nhỏ
-  function handleSelection() {
+  // Bước 1: bôi đen số tiền → hiện logo nhỏ hoặc mở thẳng bảng quy đổi tùy cài đặt
+  async function handleSelection() {
     const data = getSelectionData();
     if (!data || data.text.length > 80) return;
 
@@ -421,6 +426,16 @@
 
     const rect = data.getRect();
     if (!rect || (!rect.width && !rect.height)) return;
+
+    try {
+      const st = await chrome.storage.local.get("autoShow");
+      if (st.autoShow !== undefined) AUTO_SHOW = st.autoShow === true;
+    } catch (e) { /* ngoài môi trường extension */ }
+
+    if (AUTO_SHOW) {
+      showResult(data.getRect, money);
+      return;
+    }
 
     const badge = el("button", "badge", "₫");
     badge.title = "Đổi sang tiền Việt";

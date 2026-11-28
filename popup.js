@@ -18,7 +18,7 @@ const CURRENCIES = [
 ];
 
 const $ = (id) => document.getElementById(id);
-const amountEl = $("amount"), fromEl = $("from"), toEl = $("to"), targetEl = $("pageTarget"), vndTargetEl = $("vndTarget"), plainOnEl = $("plainOn"), plainFromEl = $("plainFrom"), plainToEl = $("plainTo"), resultEl = $("result");
+const amountEl = $("amount"), fromEl = $("from"), toEl = $("to"), targetEl = $("pageTarget"), vndTargetEl = $("vndTarget"), plainOnEl = $("plainOn"), plainFromEl = $("plainFrom"), plainToEl = $("plainTo"), autoShowEl = $("autoShow"), resultEl = $("result");
 
 let rates = null;
 let meta = {};
@@ -91,7 +91,8 @@ function save() {
     vndTarget: vndTargetEl.value,
     plainOn: plainOnEl.checked,
     plainFrom: plainFromEl.value,
-    plainTo: plainToEl.value
+    plainTo: plainToEl.value,
+    autoShow: autoShowEl.checked
   });
 }
 
@@ -183,7 +184,7 @@ function applyTheme(saved) {
 
 // ---------- Khởi tạo popup: lấy tỷ giá, điền danh sách tiền tệ và khôi phục cài đặt ----------
 async function init() {
-  const stored = await chrome.storage.local.get(["popupState", "pageTarget", "vndTarget", "plainOn", "plainFrom", "plainTo", "theme"]);
+  const stored = await chrome.storage.local.get(["popupState", "pageTarget", "vndTarget", "plainOn", "plainFrom", "plainTo", "autoShow", "theme"]);
   applyTheme(stored.theme);
   const state = Object.assign({ amount: "100", from: "USD", to: "VND" }, stored.popupState || {});
 
@@ -210,6 +211,7 @@ async function init() {
   $("plainPair").classList.toggle("off", !plainOnEl.checked);
   plainFromEl.value = rates[stored.plainFrom] ? stored.plainFrom : "USD";
   plainToEl.value = rates[stored.plainTo] ? stored.plainTo : "VND";
+  autoShowEl.checked = stored.autoShow === true;
 
   render();
   amountEl.focus();
@@ -227,6 +229,7 @@ plainOnEl.addEventListener("change", () => {
 });
 plainFromEl.addEventListener("change", save);
 plainToEl.addEventListener("change", save);
+autoShowEl.addEventListener("change", save);
 $("swap").addEventListener("click", () => {
   const t = fromEl.value;
   fromEl.value = toEl.value;
