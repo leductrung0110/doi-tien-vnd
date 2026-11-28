@@ -1,0 +1,43 @@
+{
+  "manifest_version": 3,
+  "name": "Currency Converter",
+  "version": "1.7.4",
+  "description": "Bôi đen số tiền ngoại tệ để xem quy đổi, hoặc bấm vào biểu tượng để đổi tiền giữa bất kỳ hai đơn vị nào.",
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://open.er-api.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Đổi tiền",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "all_frames": true,
+      "run_at": "document_idle"
+    }
+  ]
+}

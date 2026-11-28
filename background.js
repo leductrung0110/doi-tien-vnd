@@ -1,0 +1,55 @@
+// Lấy tỷ giá từ ExchangeRate-API (open.er-api.com, miễn phí, không cần khóa).
+// Chỉ gọi lại khi nguồn có dữ liệu mới; dùng bản lưu tạm khi mất mạng.
+const ER_URL = "https://open.er-api.com/v6/latest/USD";
+const HOUR = 60 * 60 * 1000;
+
+// Tải tỷ giá mới nhất từ ExchangeRate-API (mốc chuẩn USD)
+async function fetchRates() {
+  const res = await fetch(ER_URL);
+  const json = await res.json();
+  if (json.result !== "success" || !json.rates || !json.rates.VND) throw new Error("Dữ liệu không hợp lệ");
+  const now = Date.now();
+  const next = (json.time_next_update_unix || 0) * 1000;
+  // Hết hạn khi đến giờ nguồn cập nhật kế tiếp (tối thiểu 10 phút, tối đa 12 tiếng)
+  const expires = Math.min(Math.max(next + 2 * 60 * 1000, now + 10 * 60 * 1000), now + 12 * HOUR);
+  return {
+    rates: json.rates,
+    dataTime: (json.time_last_update_unix || 0) * 1000,
+    source: "ExchangeRate-API",
+    t: now,
+    expires,
+    warning: ""
+  };
+}
+
+// Trả về tỷ giá từ cache nếu còn hạn; hết hạn thì gọi API mới, mất mạng thì dùng cache cũ
+async function getRates() {
+  const { cache } = await chrome.storage.local.get("cache");
+  const now = Date.now();
+
+  if (cache && cache.expires > now) return cache;
+
+  try {
+    const fresh = await fetchRates();
+    await chrome.storage.local.set({ cache: fresh });
+    return fresh;
+  } catch (e) {
+    if (cache) return { ...cache, warning: "Không có mạng — đang dùng tỷ giá đã lưu lần trước." };
+    throw new Error("Không lấy được tỷ giá");
+  }
+}
+
+// Nhận yêu cầu lấy tỷ giá từ popup.js và content.js
+chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+  if (msg && msg.type === "getRates") {
+    getRates()
+      .then((data) => sendResponse({ ok: true, data }))
+      .catch((err) => sendResponse({ ok: false, error: err.message }));
+    return true; // phản hồi bất đồng bộ
+  }
+});
+
+// Dọn dữ liệu của bản trước (App ID nâng cao đã được gỡ bỏ)
+chrome.runtime.onInstalled.addListener(() => {
+  chrome.storage.local.remove(["oxrKey", "cache"]);
+});
