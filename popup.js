@@ -46,7 +46,8 @@ const I18N = {
     refNote: "Lưu ý: Tỷ giá chỉ mang tính tham khảo.",
     copy: "Sao chép", copied: "Đã chép ✓",
     justNow: "vừa xong", minsAgo: "phút trước", hoursAgo: "giờ trước", daysAgo: "ngày trước",
-    themeToLight: "Chuyển sang giao diện Sáng", themeToDark: "Chuyển sang giao diện Tối"
+    themeToLight: "Chuyển sang giao diện Sáng", themeToDark: "Chuyển sang giao diện Tối",
+    privacyPolicy: "Chính sách quyền riêng tư"
   },
   en: {
     appTitle: "Currency Converter", tagline: "Live exchange rates",
@@ -67,7 +68,8 @@ const I18N = {
     refNote: "Note: Exchange rates are for reference only.",
     copy: "Copy", copied: "Copied ✓",
     justNow: "just now", minsAgo: "min ago", hoursAgo: "hr ago", daysAgo: "days ago",
-    themeToLight: "Switch to Light mode", themeToDark: "Switch to Dark mode"
+    themeToLight: "Switch to Light mode", themeToDark: "Switch to Dark mode",
+    privacyPolicy: "Privacy Policy"
   }
 };
 
@@ -353,6 +355,10 @@ $("settingsBack").addEventListener("click", () => toggleSettings(false));
 // Gắn link đánh giá trên Chrome Web Store (tự động lấy ID của extension hoặc điền link cố định nếu cần)
 const STORE_REVIEW_URL = "";
 $("rateBtn").href = STORE_REVIEW_URL || `https://chromewebstore.google.com/detail/${chrome.runtime.id}/reviews`;
+
+// Gắn link trang Chính sách quyền riêng tư (dán URL Netlify/web vào đây; nếu để trống sẽ mở file privacy.html nội bộ)
+const PRIVACY_URL = "https://currency-converter-privacy.netlify.app";
+$("privacyLink").href = PRIVACY_URL || chrome.runtime.getURL("privacy.html");
 
 init();
 
