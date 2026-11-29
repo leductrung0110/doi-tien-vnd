@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy Policy — Currency Converter</title>
+  <style>
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --subtle: #f4f4f5;
+      --fg: #09090b;
+      --muted: #71717a;
+      --line: #e4e4e7;
+      --accent: #059669;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #09090b;
+        --surface: #111113;
+        --subtle: #18181b;
+        --fg: #fafafa;
+        --muted: #a1a1aa;
+        --line: #27272a;
+        --accent: #10b981;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 40px 16px 64px;
+      background: var(--bg);
+      color: var(--fg);
+      font: 14.5px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .brand-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-mark {
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      background: var(--accent);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    .lang-btn {
+      height: 28px;
+      padding: 0 9px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--fg);
+      font: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+    }
+
+    .lang-btn:hover {
+      background: var(--subtle);
+      border-color: var(--muted);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 32px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+
+    .meta {
+      margin: 0 0 28px;
+      color: var(--muted);
+      font-size: 13px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    h2 {
+      margin: 26px 0 8px;
+      font-size: 16px;
+      font-weight: 650;
+      letter-spacing: -0.015em;
+    }
+
+    h2:first-of-type {
+      margin-top: 0;
+    }
+
+    p {
+      margin: 0 0 12px;
+      color: var(--fg);
+    }
+
+    ul {
+      margin: 0 0 14px;
+      padding-left: 20px;
+    }
+
+    li {
+      margin-bottom: 6px;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      background: var(--subtle);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 1px 5px;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .summary-box {
+      background: var(--subtle);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-bottom: 24px;
+      font-size: 13.5px;
+    }
+
+    @media (max-width: 560px) {
+      .card {
+        padding: 22px 18px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="brand-bar">
+      <div class="brand-left">
+        <span class="brand-mark">₫</span>
+        <span data-i18n="brandName">Currency Converter</span>
+      </div>
+      <button id="langToggle" class="lang-btn" type="button" title="Chuyển sang Tiếng Việt">VI</button>
+    </div>
+
+    <main class="card">
+      <h1 data-i18n="title">Privacy Policy</h1>
+      <p class="meta" data-i18n="updated">Last updated: November 29, 2026</p>
+
+      <div class="summary-box" data-i18n="summary">
+        Currency Converter does not collect, store, sell, or transmit any personal data or browsing history. All
+        currency conversions and user settings run 100% locally in your browser.
+      </div>
+
+      <h2 data-i18n="s1Title">1. Data Collection</h2>
+      <p data-i18n="s1Body">
+        We do not collect any personally identifiable information (PII), browsing history, keystrokes, website content,
+        financial data, or analytics. The extension has no user accounts, no tracking scripts, and no advertisements.
+      </p>
+
+      <h2 data-i18n="s2Title">2. Local Data Storage</h2>
+      <p data-i18n="s2Intro">
+        The extension uses Chrome's local storage API (<code>chrome.storage.local</code>) strictly on your device to
+        save your preferences and improve offline reliability:
+      </p>
+      <ul>
+        <li data-i18n="s2Item1">Interface preferences (language, light/dark theme, floating popup size, instant-show mode).</li>
+        <li data-i18n="s2Item2">Selected source/target currencies and conversion direction settings.</li>
+        <li data-i18n="s2Item3">Cached public exchange rate data so the extension continues working offline.</li>
+      </ul>
+      <p data-i18n="s2Note">This data never leaves your browser and is deleted automatically if you uninstall the extension.</p>
+
+      <h2 data-i18n="s3Title">3. Permissions &amp; Network Requests</h2>
+      <ul>
+        <li data-i18n="s3Item1">
+          <strong>storage:</strong> Saves your settings and cached exchange rates locally on your device.
+        </li>
+        <li data-i18n="s3Item2">
+          <strong>host_permissions (https://open.er-api.com/*):</strong> Used solely to fetch public, up-to-date
+          currency exchange rates from ExchangeRate-API. No user data or browsing context is sent in these requests.
+        </li>
+        <li data-i18n="s3Item3">
+          <strong>content_scripts (&lt;all_urls&gt;, all_frames):</strong> Runs locally in your browser solely to detect
+          highlighted currency amounts when you actively select text on a webpage and display the conversion popup in
+          place. Webpage text is never logged, stored, or sent to any server.
+        </li>
+      </ul>
+
+      <h2 data-i18n="s4Title">4. Third-Party Links &amp; Optional Feedback</h2>
+      <p data-i18n="s4Body">
+        The extension includes optional external links to compare rates on Google Search or Wise, which open only when
+        you explicitly click them. If you choose to submit the optional uninstall feedback form, only the feedback fields
+        you manually enter are submitted anonymously via Web3Forms to help improve the extension.
+      </p>
+
+      <h2 data-i18n="s5Title">5. Changes to This Policy</h2>
+      <p data-i18n="s5Body">
+        We may update this Privacy Policy from time to time. Any updates will be reflected on this page with a revised
+        "Last updated" date.
+      </p>
+
+      <h2 data-i18n="s6Title">6. Contact</h2>
+      <p>
+        <span data-i18n="s6Body">If you have any questions about this Privacy Policy, please contact:</span>
+        <a href="mailto:leductrung2021123@gmail.com">leductrung2021123@gmail.com</a>
+      </p>
+    </main>
+  </div>
+
+  <script>
+    const I18N = {
+      en: {
+        docTitle: "Privacy Policy — Currency Converter",
+        brandName: "Currency Converter",
+        title: "Privacy Policy",
+        updated: "Last updated: November 29, 2026",
+        summary: "Currency Converter does not collect, store, sell, or transmit any personal data or browsing history. All currency conversions and user settings run 100% locally in your browser.",
+        s1Title: "1. Data Collection",
+        s1Body: "We do not collect any personally identifiable information (PII), browsing history, keystrokes, website content, financial data, or analytics. The extension has no user accounts, no tracking scripts, and no advertisements.",
+        s2Title: "2. Local Data Storage",
+        s2Intro: "The extension uses Chrome's local storage API (chrome.storage.local) strictly on your device to save your preferences and improve offline reliability:",
+        s2Item1: "Interface preferences (language, light/dark theme, floating popup size, instant-show mode).",
+        s2Item2: "Selected source/target currencies and conversion direction settings.",
+        s2Item3: "Cached public exchange rate data so the extension continues working offline.",
+        s2Note: "This data never leaves your browser and is deleted automatically if you uninstall the extension.",
+        s3Title: "3. Permissions & Network Requests",
+        s3Item1: "storage: Saves your settings and cached exchange rates locally on your device.",
+        s3Item2: "host_permissions (https://open.er-api.com/*): Used solely to fetch public, up-to-date currency exchange rates from ExchangeRate-API. No user data or browsing context is sent in these requests.",
+        s3Item3: "content_scripts (<all_urls>, all_frames): Runs locally in your browser solely to detect highlighted currency amounts when you actively select text on a webpage and display the conversion popup in place. Webpage text is never logged, stored, or sent to any server.",
+        s4Title: "4. Third-Party Links & Optional Feedback",
+        s4Body: "The extension includes optional external links to compare rates on Google Search or Wise, which open only when you explicitly click them. If you choose to submit the optional uninstall feedback form, only the feedback fields you manually enter are submitted anonymously via Web3Forms to help improve the extension.",
+        s5Title: "5. Changes to This Policy",
+        s5Body: "We may update this Privacy Policy from time to time. Any updates will be reflected on this page with a revised \"Last updated\" date.",
+        s6Title: "6. Contact",
+        s6Body: "If you have any questions about this Privacy Policy, please contact:"
+      },
+      vi: {
+        docTitle: "Chính sách Quyền riêng tư — Đổi tiền sang VND",
+        brandName: "Đổi tiền sang VND",
+        title: "Chính sách Quyền riêng tư",
+        updated: "Cập nhật lần cuối: 29/11/2026",
+        summary: "Tiện ích Đổi tiền sang VND không thu thập, lưu trữ, mua bán hay gửi bất kỳ dữ liệu cá nhân hoặc lịch sử duyệt web nào của bạn. Mọi thao tác quy đổi và cài đặt đều chạy 100% cục bộ trên trình duyệt.",
+        s1Title: "1. Thu thập dữ liệu",
+        s1Body: "Chúng tôi không thu thập thông tin định danh cá nhân (PII), lịch sử duyệt web, thao tác bàn phím, nội dung trang web, dữ liệu tài chính hay dữ liệu phân tích hành vi. Tiện ích không yêu cầu đăng nhập, không chứa mã theo dõi và không có quảng cáo.",
+        s2Title: "2. Lưu trữ dữ liệu cục bộ",
+        s2Intro: "Tiện ích chỉ sử dụng bộ nhớ cục bộ của Chrome (chrome.storage.local) ngay trên thiết bị của bạn để lưu tùy chọn cá nhân và hỗ trợ dùng khi mất mạng:",
+        s2Item1: "Tùy chọn giao diện (ngôn ngữ, chế độ Sáng/Tối, kích cỡ popup nổi, chế độ hiện kết quả ngay).",
+        s2Item2: "Đơn vị tiền tệ đã chọn và hướng quy đổi mặc định.",
+        s2Item3: "Dữ liệu tỷ giá công khai được lưu đệm (cache) để tiếp tục hoạt động khi ngoại tuyến.",
+        s2Note: "Các dữ liệu này không bao giờ rời khỏi trình duyệt của bạn và sẽ tự động bị xóa khi bạn gỡ cài đặt tiện ích.",
+        s3Title: "3. Giải trình quyền & Kết nối mạng",
+        s3Item1: "storage: Lưu cài đặt cá nhân và bộ nhớ đệm tỷ giá cục bộ trên thiết bị của bạn.",
+        s3Item2: "host_permissions (https://open.er-api.com/*): Chỉ dùng để tải dữ liệu tỷ giá công khai từ ExchangeRate-API. Không có dữ liệu người dùng hay thông tin trang web nào được gửi kèm trong các yêu cầu này.",
+        s3Item3: "content_scripts (<all_urls>, all_frames): Chỉ chạy cục bộ trên trình duyệt để nhận diện số tiền khi bạn chủ động bôi đen văn bản trên trang web và hiển thị bảng quy đổi tại chỗ. Nội dung trang web không bao giờ bị ghi lại, lưu trữ hay gửi đi bất kỳ máy chủ nào.",
+        s4Title: "4. Liên kết bên thứ ba & Góp ý tùy chọn",
+        s4Body: "Tiện ích có đính kèm liên kết đối chiếu tỷ giá trên Google Search hoặc Wise và chỉ mở khi bạn chủ động bấm vào. Nếu bạn chọn gửi biểu mẫu góp ý khi gỡ cài đặt (không bắt buộc), chỉ những nội dung bạn tự điền mới được gửi ẩn danh qua Web3Forms để giúp cải thiện tiện ích.",
+        s5Title: "5. Thay đổi chính sách",
+        s5Body: "Chính sách Quyền riêng tư này có thể được cập nhật theo thời gian. Mọi thay đổi sẽ được cập nhật trực tiếp tại trang này kèm ngày chỉnh sửa mới nhất.",
+        s6Title: "6. Liên hệ",
+        s6Body: "Nếu bạn có bất kỳ câu hỏi nào về Chính sách Quyền riêng tư, vui lòng liên hệ:"
+      }
+    };
+
+    let LANG = "en";
+    const langBtn = document.getElementById("langToggle");
+
+    function applyLang(lang) {
+      LANG = lang === "vi" ? "vi" : "en";
+      const dict = I18N[LANG];
+      document.documentElement.lang = LANG;
+      document.title = dict.docTitle;
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const k = el.dataset.i18n;
+        if (dict[k] !== undefined) el.textContent = dict[k];
+      });
+      langBtn.textContent = LANG === "en" ? "VI" : "EN";
+      langBtn.title = LANG === "en" ? "Chuyển sang Tiếng Việt" : "Switch to English";
+    }
+
+    langBtn.addEventListener("click", () => {
+      applyLang(LANG === "en" ? "vi" : "en");
+    });
+  </script>
+</body>
+
+</html>
