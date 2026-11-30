@@ -542,6 +542,7 @@ select:focus {
   margin-top: 0;
 }
 
+.setting-row-pair.off,
 .plain-pair-grid.off {
   opacity: 0.45;
   pointer-events: none;
@@ -781,6 +782,201 @@ select:focus {
   margin-left: auto;
   padding: 2px 8px;
   font-size: 11px;
+}
+
+/* ---------- Custom Searchable Select Dropdown ---------- */
+.native-select-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.csel {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.csel-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 9px;
+  font: inherit;
+  font-size: 12.5px;
+  color: var(--fg);
+  background: var(--input);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color .15s, box-shadow .15s, background .15s;
+}
+
+.setting-control .csel-btn {
+  width: 128px;
+  padding: 5px 8px;
+  font-size: 12px;
+}
+
+.csel-btn:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+}
+
+.csel.open .csel-btn,
+.csel-btn:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.csel-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.csel-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+  min-width: 0;
+}
+
+.csel-chev {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  color: var(--muted);
+  transition: transform .16s ease;
+}
+
+.csel.open .csel-chev {
+  transform: rotate(180deg);
+  color: var(--accent);
+}
+
+.csel-menu {
+  position: fixed;
+  z-index: 200;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 5px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.24);
+  display: grid;
+  gap: 4px;
+  animation: modalFadeIn .12s ease-out;
+}
+
+.csel-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.csel-search-icon {
+  position: absolute;
+  left: 8px;
+  font-size: 11px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.csel-search {
+  width: 100%;
+  padding: 5px 8px 5px 25px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--fg);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.csel-search:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.csel-list {
+  max-height: 195px;
+  overflow-y: auto;
+  display: grid;
+  gap: 2px;
+  padding-right: 2px;
+}
+
+.csel-list::-webkit-scrollbar {
+  width: 5px;
+}
+
+.csel-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.csel-list::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 999px;
+}
+
+.csel-list::-webkit-scrollbar-thumb:hover {
+  background: var(--muted);
+}
+
+.csel-opt {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border: none;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background .12s, color .12s;
+}
+
+.csel-opt:hover,
+.csel-opt.focused {
+  background: var(--accent-soft);
+}
+
+.csel-opt.selected {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.csel-opt-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.csel-check {
+  flex-shrink: 0;
+  font-size: 11px;
+  color: var(--accent);
+}
+
+.csel-empty {
+  padding: 12px 8px;
+  text-align: center;
+  font-size: 11.5px;
+  color: var(--muted);
 }
 
 .popup-footer {

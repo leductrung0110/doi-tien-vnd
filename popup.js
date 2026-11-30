@@ -55,7 +55,9 @@ const I18N = {
     justNow: "vừa xong", minsAgo: "phút trước", hoursAgo: "giờ trước", daysAgo: "ngày trước",
     themeToLight: "Chuyển sang giao diện Sáng", themeToDark: "Chuyển sang giao diện Tối",
     privacyPolicy: "Chính sách quyền riêng tư",
-    suggestFeature: "Suggest a feature"
+    suggestFeature: "Suggest a feature",
+    searchCurrency: "Tìm mã hoặc tên tiền…",
+    noCurrencyFound: "Không tìm thấy"
   },
   en: {
     appTitle: "Currency Converter", tagline: "Live exchange rates",
@@ -85,7 +87,9 @@ const I18N = {
     justNow: "just now", minsAgo: "min ago", hoursAgo: "hr ago", daysAgo: "days ago",
     themeToLight: "Switch to Light mode", themeToDark: "Switch to Dark mode",
     privacyPolicy: "Privacy Policy",
-    suggestFeature: "Suggest a feature"
+    suggestFeature: "Suggest a feature",
+    searchCurrency: "Search currency…",
+    noCurrencyFound: "No results"
   }
 };
 
@@ -246,7 +250,171 @@ function fillSelect(sel, list) {
     sel.appendChild(o);
   });
   if (prev) sel.value = prev;
+  if (sel._cselSync) sel._cselSync();
 }
+
+// ---------- Custom Searchable Select ----------
+const normalizeSearch = (s) => String(s || "")
+  .normalize("NFD")
+  .replace(/[\u0300-\u036f]/g, "")
+  .replace(/đ/g, "d")
+  .replace(/Đ/g, "D")
+  .toLowerCase();
+
+let activeCsel = null;
+function closeActiveCsel() {
+  if (!activeCsel) return;
+  activeCsel.wrap.classList.remove("open");
+  activeCsel.menu.classList.add("hidden");
+  activeCsel = null;
+}
+
+document.addEventListener("click", (e) => {
+  if (activeCsel && !activeCsel.wrap.contains(e.target) && !activeCsel.menu.contains(e.target)) {
+    closeActiveCsel();
+  }
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && activeCsel) {
+    e.stopPropagation();
+    closeActiveCsel();
+  }
+});
+
+function enhanceSelect(sel, { searchable = true } = {}) {
+  sel.classList.add("native-select-hidden");
+  sel.tabIndex = -1;
+
+  const wrap = mk("div", "csel");
+  const btn = mk("button", "csel-btn");
+  btn.type = "button";
+  const label = mk("span", "csel-label");
+  const chev = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  chev.setAttribute("viewBox", "0 0 20 20");
+  chev.setAttribute("fill", "currentColor");
+  chev.setAttribute("class", "csel-chev");
+  chev.innerHTML = '<path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"/>';
+  btn.appendChild(label);
+  btn.appendChild(chev);
+
+  const menu = mk("div", "csel-menu hidden");
+  let searchInput = null;
+  if (searchable) {
+    const sw = mk("div", "csel-search-wrap");
+    sw.appendChild(mk("span", "csel-search-icon", "🔍"));
+    searchInput = mk("input", "csel-search");
+    searchInput.type = "text";
+    searchInput.autocomplete = "off";
+    sw.appendChild(searchInput);
+    menu.appendChild(sw);
+  }
+  const listEl = mk("div", "csel-list");
+  menu.appendChild(listEl);
+
+  wrap.appendChild(btn);
+  sel.parentNode.insertBefore(wrap, sel);
+  wrap.appendChild(sel);
+  document.body.appendChild(menu);
+
+  function renderOptions(filter = "") {
+    listEl.textContent = "";
+    const q = normalizeSearch(filter.trim());
+    let count = 0;
+    Array.from(sel.options).forEach((opt) => {
+      if (q && !normalizeSearch(opt.textContent).includes(q)) return;
+      count++;
+      const item = mk("button", "csel-opt");
+      item.type = "button";
+      const isSel = opt.value === sel.value;
+      if (isSel) item.classList.add("selected");
+      item.appendChild(mk("span", "csel-opt-text", opt.textContent));
+      if (isSel) item.appendChild(mk("span", "csel-check", "✓"));
+      item.addEventListener("click", () => {
+        sel.value = opt.value;
+        sync();
+        closeActiveCsel();
+        sel.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      listEl.appendChild(item);
+    });
+    if (!count) {
+      listEl.appendChild(mk("div", "csel-empty", t("noCurrencyFound")));
+    }
+  }
+
+  function sync() {
+    const cur = sel.options[sel.selectedIndex];
+    label.textContent = cur ? cur.textContent : "";
+    btn.disabled = sel.disabled;
+    if (searchInput) searchInput.placeholder = t("searchCurrency");
+  }
+
+  function positionMenu() {
+    const rect = btn.getBoundingClientRect();
+    const minW = searchable ? Math.max(rect.width, 224) : rect.width;
+    const maxW = window.innerWidth - 16;
+    const width = Math.min(minW, maxW);
+    let left = rect.left;
+    if (left + width > window.innerWidth - 8) left = window.innerWidth - width - 8;
+    if (left < 8) left = 8;
+
+    menu.style.width = `${width}px`;
+    menu.style.left = `${left}px`;
+
+    const spaceBelow = window.innerHeight - rect.bottom - 8;
+    const spaceAbove = rect.top - 8;
+    const openUp = spaceBelow < 170 && spaceAbove > spaceBelow;
+    const avail = Math.max(110, (openUp ? spaceAbove : spaceBelow) - (searchable ? 44 : 14));
+    listEl.style.maxHeight = `${Math.min(195, avail)}px`;
+
+    if (openUp) {
+      menu.style.top = "auto";
+      menu.style.bottom = `${window.innerHeight - rect.top + 4}px`;
+    } else {
+      menu.style.bottom = "auto";
+      menu.style.top = `${rect.bottom + 4}px`;
+    }
+  }
+
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (sel.disabled) return;
+    if (activeCsel && activeCsel.wrap === wrap) {
+      closeActiveCsel();
+      return;
+    }
+    closeActiveCsel();
+    if (searchInput) {
+      searchInput.value = "";
+      searchInput.placeholder = t("searchCurrency");
+    }
+    renderOptions("");
+    menu.classList.remove("hidden");
+    wrap.classList.add("open");
+    positionMenu();
+    activeCsel = { wrap, menu };
+
+    const selectedItem = listEl.querySelector(".csel-opt.selected");
+    if (selectedItem) selectedItem.scrollIntoView({ block: "nearest" });
+    if (searchInput) searchInput.focus({ preventScroll: true });
+  });
+
+  if (searchInput) {
+    searchInput.addEventListener("input", () => renderOptions(searchInput.value));
+    searchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        const first = listEl.querySelector(".csel-opt");
+        if (first) { e.preventDefault(); first.click(); }
+      }
+    });
+  }
+
+  sel._cselSync = sync;
+  sync();
+}
+
+[fromEl, toEl, targetEl, vndTargetEl, plainFromEl, plainToEl].forEach((s) => enhanceSelect(s, { searchable: true }));
+enhanceSelect(langSelectEl, { searchable: false });
 
 function applyLang(lang) {
   LANG = lang === "en" ? "en" : "vi";
@@ -258,6 +426,7 @@ function applyLang(lang) {
   $("swap").title = t("swapTitle");
   $("settingsBtn").title = t("settingsBtnTitle");
   $("rateBtn").title = t("rateBtnTitle");
+  [fromEl, toEl, langSelectEl, targetEl, vndTargetEl, plainFromEl, plainToEl].forEach((s) => s._cselSync && s._cselSync());
 }
 
 // ---------- Chuyển đổi giao diện Sáng / Tối ----------
@@ -274,7 +443,14 @@ function applyTheme(saved) {
   themeBtn.title = mode === "dark" ? t("themeToLight") : t("themeToDark");
 }
 
-// ---------- Khởi tạo popup: lấy tỷ giá, điền danh sách tiền tệ và khôi phục cài đặt ----------
+function syncPlainPairState() {
+  const off = !plainOnEl.checked;
+  $("plainPair").classList.toggle("off", off);
+  plainFromEl.disabled = off;
+  plainToEl.disabled = off;
+  if (plainFromEl._cselSync) plainFromEl._cselSync();
+  if (plainToEl._cselSync) plainToEl._cselSync();
+}
 async function init() {
   const stored = await chrome.storage.local.get(["popupState", "pageTarget", "vndTarget", "plainOn", "plainFrom", "plainTo", "autoShow", "theme", "lang", "popupSize"]);
   LANG = stored.lang === "en" ? "en" : "vi";
@@ -305,10 +481,11 @@ async function init() {
   targetEl.value = rates[stored.pageTarget] ? stored.pageTarget : "VND";
   vndTargetEl.value = rates[stored.vndTarget] ? stored.vndTarget : "USD";
   plainOnEl.checked = stored.plainOn !== false;
-  $("plainPair").classList.toggle("off", !plainOnEl.checked);
+  syncPlainPairState();
   plainFromEl.value = rates[stored.plainFrom] ? stored.plainFrom : "USD";
   plainToEl.value = rates[stored.plainTo] ? stored.plainTo : "VND";
   autoShowEl.checked = stored.autoShow === true;
+  [fromEl, toEl, langSelectEl, targetEl, vndTargetEl, plainFromEl, plainToEl].forEach((s) => s._cselSync && s._cselSync());
 
   render();
   amountEl.focus({ preventScroll: true });
@@ -321,7 +498,7 @@ toEl.addEventListener("change", () => { render(); save(); });
 targetEl.addEventListener("change", save);
 vndTargetEl.addEventListener("change", save);
 plainOnEl.addEventListener("change", () => {
-  $("plainPair").classList.toggle("off", !plainOnEl.checked);
+  syncPlainPairState();
   save();
 });
 plainFromEl.addEventListener("change", save);
@@ -352,6 +529,8 @@ $("swap").addEventListener("click", () => {
   const t = fromEl.value;
   fromEl.value = toEl.value;
   toEl.value = t;
+  if (fromEl._cselSync) fromEl._cselSync();
+  if (toEl._cselSync) toEl._cselSync();
   render(); save();
 });
 $("copyStk").addEventListener("click", async () => {
@@ -375,6 +554,7 @@ const settingsPanel = $("settingsPanel");
 const donateBtn = $("donateBtn");
 const popupFooter = document.querySelector(".popup-footer");
 function toggleSettings(show) {
+  closeActiveCsel();
   const open = show !== undefined ? show : settingsPanel.classList.contains("hidden");
   settingsPanel.classList.toggle("hidden", !open);
   converterPanel.classList.toggle("hidden", open);
