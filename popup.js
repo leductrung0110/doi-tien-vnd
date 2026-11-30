@@ -40,7 +40,9 @@ const I18N = {
     autoShowLabel: "Hiện kết quả ngay (bỏ qua nút ₫)",
     plainOnLabel: "Đổi cả số không kèm đơn vị tiền", plainFromLabel: "Mặc định từ",
     donateSummary: "☕ Mời tác giả ly cà phê",
+    donateModalTitle: "Mời Tác Giả Ly Cà Phê ☕",
     donateDesc: "Nếu extension hữu ích, bạn có thể ủng hộ để duy trì và phát triển thêm:",
+    bankLabel: "Ngân hàng:", accLabel: "Số tài khoản:", ownerLabel: "Chủ tài khoản:",
     copyStk: "Sao chép STK", momoLabel: "Ví MoMo", qrHint: "Quét mã QR",
     rateBy: "Tỷ giá bởi ", dataAt: "Dữ liệu lúc", compare: "Đối chiếu: ",
     refNote: "Lưu ý: Tỷ giá chỉ mang tính tham khảo.",
@@ -62,7 +64,9 @@ const I18N = {
     autoShowLabel: "Show result immediately (skip ₫ button)",
     plainOnLabel: "Convert plain numbers (no currency symbol)", plainFromLabel: "Default from",
     donateSummary: "☕ Buy the author a coffee",
+    donateModalTitle: "Buy the Author a Coffee ☕",
     donateDesc: "If you find this extension helpful, you can support its development:",
+    bankLabel: "Bank:", accLabel: "Account:", ownerLabel: "Account name:",
     copyStk: "Copy account", momoLabel: "MoMo Wallet", qrHint: "Scan QR code",
     rateBy: "Rates by ", dataAt: "Updated", compare: "Compare: ",
     refNote: "Note: Exchange rates are for reference only.",
@@ -351,6 +355,22 @@ function toggleSettings(show) {
 }
 settingsBtn.addEventListener("click", () => toggleSettings());
 $("settingsBack").addEventListener("click", () => toggleSettings(false));
+
+const donateModal = $("donateModal");
+function toggleDonateModal(show) {
+  const open = show !== undefined ? show : donateModal.classList.contains("hidden");
+  donateModal.classList.toggle("hidden", !open);
+}
+$("donateBtn").addEventListener("click", () => toggleDonateModal(true));
+$("donateClose").addEventListener("click", () => toggleDonateModal(false));
+donateModal.addEventListener("click", (e) => {
+  if (e.target === donateModal) toggleDonateModal(false);
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !donateModal.classList.contains("hidden")) {
+    toggleDonateModal(false);
+  }
+});
 
 // Gắn link đánh giá trên Chrome Web Store (tự động lấy ID của extension hoặc điền link cố định nếu cần)
 const STORE_REVIEW_URL = "";
