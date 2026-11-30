@@ -54,7 +54,8 @@ const I18N = {
     copy: "Sao chép", copied: "Đã chép ✓",
     justNow: "vừa xong", minsAgo: "phút trước", hoursAgo: "giờ trước", daysAgo: "ngày trước",
     themeToLight: "Chuyển sang giao diện Sáng", themeToDark: "Chuyển sang giao diện Tối",
-    privacyPolicy: "Chính sách quyền riêng tư"
+    privacyPolicy: "Chính sách quyền riêng tư",
+    suggestFeature: "Suggest a feature"
   },
   en: {
     appTitle: "Currency Converter", tagline: "Live exchange rates",
@@ -83,7 +84,8 @@ const I18N = {
     copy: "Copy", copied: "Copied ✓",
     justNow: "just now", minsAgo: "min ago", hoursAgo: "hr ago", daysAgo: "days ago",
     themeToLight: "Switch to Light mode", themeToDark: "Switch to Dark mode",
-    privacyPolicy: "Privacy Policy"
+    privacyPolicy: "Privacy Policy",
+    suggestFeature: "Suggest a feature"
   }
 };
 
@@ -406,6 +408,10 @@ $("rateBtn").href = STORE_REVIEW_URL || `https://chromewebstore.google.com/detai
 // Gắn link trang Chính sách quyền riêng tư (dán URL Netlify/web vào đây; nếu để trống sẽ mở file privacy.html nội bộ)
 const PRIVACY_URL = "https://currency-converter-privacy.netlify.app";
 $("privacyLink").href = PRIVACY_URL || chrome.runtime.getURL("privacy.html");
+
+// Gắn link Google Form đề xuất tính năng (dán link Google Form của bạn vào đây)
+const SUGGEST_FEATURE_URL = "https://forms.gle/S7RSiDkGAu2TL8cX9";
+$("suggestLink").href = SUGGEST_FEATURE_URL;
 
 init();
 
