@@ -47,58 +47,112 @@
     </div>
   </section>
 
-  <section class="panel hidden" id="settingsPanel">
-    <div class="sec-row">
-      <div class="sec" data-i18n="settingsTitle">Cài đặt</div>
-      <button id="settingsBack" class="copy" type="button" data-i18n="doneBtn">← Xong</button>
+  <section class="settings-view hidden" id="settingsPanel">
+    <div class="settings-topbar">
+      <button id="settingsBack" class="back-pill" type="button" data-i18n="doneBtn">‹ Quay lại</button>
+      <div class="settings-heading" data-i18n="settingsTitle">Cài đặt</div>
     </div>
 
-    <div class="cols" style="margin-bottom:10px">
-      <label class="field">
-        <span data-i18n="langLabel">Ngôn ngữ / Language</span>
-        <select id="langSelect">
-          <option value="vi">Tiếng Việt</option>
-          <option value="en">English</option>
-        </select>
-      </label>
-      <label class="field">
-        <span data-i18n="popupSizeLabel">Kích cỡ popup</span>
-        <select id="popupSize">
-          <option value="sm" data-i18n="sizeSm">Nhỏ</option>
-          <option value="md" data-i18n="sizeMd" selected>Vừa</option>
-          <option value="lg" data-i18n="sizeLg">Lớn</option>
-        </select>
-      </label>
+    <div class="settings-card">
+      <div class="settings-card-head">
+        <span class="settings-card-icon">🎛️</span>
+        <span data-i18n="generalSettings">Cài đặt chung</span>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-info">
+          <div class="setting-title" data-i18n="langLabel">Ngôn ngữ / Language</div>
+          <div class="setting-sub" data-i18n="langSub">Chọn ngôn ngữ giao diện</div>
+        </div>
+        <div class="setting-control">
+          <select id="langSelect">
+            <option value="vi">Tiếng Việt</option>
+            <option value="en">English</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-info">
+          <div class="setting-title" data-i18n="popupSizeLabel">Kích cỡ popup</div>
+          <div class="setting-sub" data-i18n="popupSizeSub">Tỷ lệ hiển thị tiện ích</div>
+        </div>
+        <div class="setting-control">
+          <div class="seg-group" id="popupSizeSeg" role="group" aria-label="Kích cỡ popup">
+            <button type="button" class="seg-btn" data-size="sm" data-i18n="sizeSm">Nhỏ</button>
+            <button type="button" class="seg-btn" data-size="md" data-i18n="sizeMd">Vừa</button>
+            <button type="button" class="seg-btn" data-size="lg" data-i18n="sizeLg">Lớn</button>
+          </div>
+          <select id="popupSize" class="hidden">
+            <option value="sm" data-i18n="sizeSm">Nhỏ</option>
+            <option value="md" data-i18n="sizeMd" selected>Vừa</option>
+            <option value="lg" data-i18n="sizeLg">Lớn</option>
+          </select>
+        </div>
+      </div>
     </div>
 
-    <div class="cols">
-      <label class="field">
-        <span data-i18n="pageTargetLabel">Ngoại tệ đổi sang</span>
-        <select id="pageTarget"></select>
-      </label>
-      <label class="field">
-        <span data-i18n="vndTargetLabel">Tiền Việt đổi sang</span>
-        <select id="vndTarget"></select>
-      </label>
-    </div>
+    <div class="settings-card">
+      <div class="settings-card-head">
+        <span class="settings-card-icon">🌐</span>
+        <span data-i18n="pageSettings">Chuyển đổi trên trang</span>
+      </div>
 
-    <div class="sub-divider"></div>
+      <div class="setting-row">
+        <div class="setting-info">
+          <div class="setting-title" data-i18n="pageTargetLabel">Ngoại tệ đổi sang</div>
+          <div class="setting-sub" data-i18n="pageTargetSub">Đơn vị đích khi quét ngoại tệ</div>
+        </div>
+        <div class="setting-control">
+          <select id="pageTarget"></select>
+        </div>
+      </div>
 
-    <label class="check"><input type="checkbox" id="autoShow"> <span data-i18n="autoShowLabel">Hiện kết quả ngay (bỏ qua nút ₫)</span></label>
+      <div class="setting-row">
+        <div class="setting-info">
+          <div class="setting-title" data-i18n="vndTargetLabel">Tiền Việt đổi sang</div>
+          <div class="setting-sub" data-i18n="vndTargetSub">Đơn vị đích khi quét VND</div>
+        </div>
+        <div class="setting-control">
+          <select id="vndTarget"></select>
+        </div>
+      </div>
 
-    <div class="sub-divider"></div>
+      <div class="setting-row">
+        <div class="setting-info">
+          <div class="setting-title" data-i18n="autoShowTitle">Hiện kết quả ngay</div>
+          <div class="setting-sub" data-i18n="autoShowSub">Bỏ qua nút ₫ khi bôi đen</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="autoShow">
+          <span class="switch-slider"></span>
+        </label>
+      </div>
 
-    <label class="check"><input type="checkbox" id="plainOn"> <span data-i18n="plainOnLabel">Đổi cả số không kèm đơn vị tiền</span></label>
-    <div class="pair" id="plainPair" style="margin-top:8px">
-      <label class="field">
-        <span data-i18n="plainFromLabel">Mặc định từ</span>
-        <select id="plainFrom"></select>
-      </label>
-      <span class="arrow">→</span>
-      <label class="field">
-        <span data-i18n="toLabel">Sang</span>
-        <select id="plainTo"></select>
-      </label>
+      <div class="setting-row">
+        <div class="setting-info">
+          <div class="setting-title" data-i18n="plainOnTitle">Đổi số không kèm đơn vị</div>
+          <div class="setting-sub" data-i18n="plainOnSub">Tự nhận diện số thuần trên trang</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="plainOn">
+          <span class="switch-slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-row setting-row-pair" id="plainPair">
+        <div class="pair plain-pair-grid">
+          <label class="field">
+            <span data-i18n="plainFromLabel">Mặc định từ</span>
+            <select id="plainFrom"></select>
+          </label>
+          <span class="arrow">→</span>
+          <label class="field">
+            <span data-i18n="toLabel">Sang</span>
+            <select id="plainTo"></select>
+          </label>
+        </div>
+      </div>
     </div>
   </section>
 

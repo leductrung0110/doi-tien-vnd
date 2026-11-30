@@ -34,11 +34,16 @@ const I18N = {
     loadingRates: "Đang tải tỷ giá…", enterAmount: "Nhập số tiền để xem kết quả.",
     fetchErr: "Không lấy được tỷ giá. Kiểm tra kết nối mạng rồi mở lại nhé.",
     settingsBtnTitle: "Cài đặt", rateBtnTitle: "Đánh giá trên Chrome Web Store",
-    settingsTitle: "Cài đặt", doneBtn: "← Xong", langLabel: "Ngôn ngữ",
-    popupSizeLabel: "Kích cỡ popup", sizeSm: "Nhỏ", sizeMd: "Vừa", sizeLg: "Lớn",
-    pageTargetLabel: "Ngoại tệ đổi sang", vndTargetLabel: "Tiền Việt đổi sang",
-    autoShowLabel: "Hiện kết quả ngay (bỏ qua nút ₫)",
-    plainOnLabel: "Đổi cả số không kèm đơn vị tiền", plainFromLabel: "Mặc định từ",
+    settingsTitle: "Cài đặt", doneBtn: "‹ Quay lại",
+    generalSettings: "Cài đặt chung", pageSettings: "Chuyển đổi trên trang",
+    langLabel: "Ngôn ngữ hiển thị", langSub: "Chọn ngôn ngữ giao diện",
+    popupSizeLabel: "Kích cỡ popup", popupSizeSub: "Tỷ lệ hiển thị tiện ích",
+    sizeSm: "Nhỏ", sizeMd: "Vừa", sizeLg: "Lớn",
+    pageTargetLabel: "Ngoại tệ đổi sang", pageTargetSub: "Đơn vị đích khi quét ngoại tệ",
+    vndTargetLabel: "Tiền Việt đổi sang", vndTargetSub: "Đơn vị đích khi quét VND",
+    autoShowTitle: "Hiện kết quả ngay", autoShowSub: "Bỏ qua nút ₫ khi bôi đen",
+    plainOnTitle: "Đổi số không kèm đơn vị", plainOnSub: "Tự nhận diện số thuần trên trang",
+    plainFromLabel: "Mặc định từ",
     donateSummary: "☕ Mời tác giả ly cà phê",
     donateModalTitle: "Mời Tác Giả Ly Cà Phê ☕",
     donateDesc: "Nếu extension hữu ích, bạn có thể ủng hộ để duy trì và phát triển thêm:",
@@ -58,11 +63,16 @@ const I18N = {
     loadingRates: "Loading exchange rates…", enterAmount: "Enter an amount to convert.",
     fetchErr: "Unable to load rates. Check your internet connection and try again.",
     settingsBtnTitle: "Settings", rateBtnTitle: "Rate on Chrome Web Store",
-    settingsTitle: "Settings", doneBtn: "← Done", langLabel: "Language",
-    popupSizeLabel: "Popup size", sizeSm: "Small", sizeMd: "Medium", sizeLg: "Large",
-    pageTargetLabel: "Foreign currency to", vndTargetLabel: "VND converts to",
-    autoShowLabel: "Show result immediately (skip ₫ button)",
-    plainOnLabel: "Convert plain numbers (no currency symbol)", plainFromLabel: "Default from",
+    settingsTitle: "Settings", doneBtn: "‹ Back",
+    generalSettings: "General", pageSettings: "Page conversion",
+    langLabel: "Display language", langSub: "Choose interface language",
+    popupSizeLabel: "Popup size", popupSizeSub: "Extension display scale",
+    sizeSm: "Small", sizeMd: "Medium", sizeLg: "Large",
+    pageTargetLabel: "Foreign currency to", pageTargetSub: "Target when selecting foreign currency",
+    vndTargetLabel: "VND converts to", vndTargetSub: "Target when selecting VND",
+    autoShowTitle: "Show result immediately", autoShowSub: "Skip ₫ button on selection",
+    plainOnTitle: "Convert plain numbers", plainOnSub: "Detect numbers without currency symbol",
+    plainFromLabel: "Default from",
     donateSummary: "☕ Buy the author a coffee",
     donateModalTitle: "Buy the Author a Coffee ☕",
     donateDesc: "If you find this extension helpful, you can support its development:",
@@ -268,6 +278,7 @@ async function init() {
   LANG = stored.lang === "en" ? "en" : "vi";
   langSelectEl.value = LANG;
   popupSizeEl.value = ["sm", "md", "lg"].includes(stored.popupSize) ? stored.popupSize : "md";
+  syncPopupSizeSeg();
   applyLang(LANG);
   applyTheme(stored.theme);
   const state = Object.assign({ amount: "100", from: "USD", to: "VND" }, stored.popupState || {});
@@ -314,7 +325,19 @@ plainOnEl.addEventListener("change", () => {
 plainFromEl.addEventListener("change", save);
 plainToEl.addEventListener("change", save);
 autoShowEl.addEventListener("change", save);
-popupSizeEl.addEventListener("change", save);
+popupSizeEl.addEventListener("change", () => { syncPopupSizeSeg(); save(); });
+function syncPopupSizeSeg() {
+  document.querySelectorAll("#popupSizeSeg .seg-btn").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.size === popupSizeEl.value);
+  });
+}
+document.querySelectorAll("#popupSizeSeg .seg-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    popupSizeEl.value = btn.dataset.size;
+    syncPopupSizeSeg();
+    save();
+  });
+});
 langSelectEl.addEventListener("change", () => {
   applyLang(langSelectEl.value);
   applyTheme(document.documentElement.getAttribute("data-theme"));
@@ -347,10 +370,14 @@ themeBtn.addEventListener("click", async () => {
 const settingsBtn = $("settingsBtn");
 const converterPanel = $("converterPanel");
 const settingsPanel = $("settingsPanel");
+const donateBtn = $("donateBtn");
+const popupFooter = document.querySelector(".popup-footer");
 function toggleSettings(show) {
   const open = show !== undefined ? show : settingsPanel.classList.contains("hidden");
   settingsPanel.classList.toggle("hidden", !open);
   converterPanel.classList.toggle("hidden", open);
+  donateBtn.classList.toggle("hidden", open);
+  if (popupFooter) popupFooter.classList.toggle("hidden", open);
   settingsBtn.classList.toggle("active", open);
 }
 settingsBtn.addEventListener("click", () => toggleSettings());
