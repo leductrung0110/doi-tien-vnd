@@ -51,7 +51,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
 
 // Đường dẫn trang khảo sát khi người dùng gỡ cài đặt (bắt buộc phải là https://, không dùng được chrome-extension://)
 // Hãy đưa file uninstall.html lên GitHub Pages / Netlify / Vercel (hoặc dùng link Google Form) rồi dán URL vào đây
-const UNINSTALL_URL = "currency-converter-uninstall.netlify.app";
+const UNINSTALL_URL = "https://currency-converter-uninstall.netlify.app";
 
 // Dọn dữ liệu của bản trước và mở trang hướng dẫn khi người dùng cài đặt lần đầu
 chrome.runtime.onInstalled.addListener((details) => {
