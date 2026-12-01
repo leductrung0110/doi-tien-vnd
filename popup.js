@@ -60,7 +60,7 @@ const I18N = {
     noCurrencyFound: "Không tìm thấy"
   },
   en: {
-    appTitle: "Currency Converter", tagline: "Live exchange rates",
+    appTitle: "Dotie", tagline: "Live exchange rates",
     amountLabel: "Amount", amountPlaceholder: "Enter amount",
     fromLabel: "From", toLabel: "To", swapTitle: "Swap currencies",
     loadingRates: "Loading exchange rates…", enterAmount: "Enter an amount to convert.",

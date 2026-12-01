@@ -5,13 +5,13 @@ const hasExtStorage = typeof chrome !== "undefined" && chrome.storage && chrome.
 
 const I18N = {
   vi: {
-    docTitle: "Hướng dẫn sử dụng — Currency Converter",
-    brandName: "Currency Converter",
+    docTitle: "Hướng dẫn sử dụng — Dotie",
+    brandName: "Dotie",
     heroTitle: "Quy đổi tiền tệ trực tiếp khi duyệt web.",
     heroDesc: "Hỗ trợ 48 loại tiền tệ, nhận diện nhiều định dạng số và hoạt động cả khi mất mạng bằng dữ liệu lưu đệm.",
     quickStart: "Bắt đầu nhanh",
     step1Title: "Ghim lên thanh công cụ",
-    step1Desc: "Mở biểu tượng mảnh ghép trên Chrome và chọn ghim Currency Converter để truy cập nhanh bộ chuyển đổi.",
+    step1Desc: "Mở biểu tượng mảnh ghép trên Chrome và chọn ghim Dotie để truy cập nhanh bộ chuyển đổi.",
     step2Title: "Bôi đen để quy đổi",
     step2Desc: "Chọn bất kỳ số tiền nào trên trang web, bấm nút ₫ bên cạnh để xem kết quả quy đổi tức thì.",
     step3Title: "Tùy chỉnh trong Cài đặt",
@@ -28,13 +28,13 @@ const I18N = {
     footPrivacy: "Mọi cài đặt được lưu cục bộ trên trình duyệt của bạn."
   },
   en: {
-    docTitle: "Getting Started — Currency Converter",
-    brandName: "Currency Converter",
+    docTitle: "Getting Started — Dotie",
+    brandName: "Dotie",
     heroTitle: "Convert currencies directly while browsing.",
     heroDesc: "Supports 48 currencies, recognizes multiple number formats, and works offline using cached rates.",
     quickStart: "Quick Start",
     step1Title: "Pin to toolbar",
-    step1Desc: "Click the puzzle icon in Chrome and pin Currency Converter for instant access to the calculator.",
+    step1Desc: "Click the puzzle icon in Chrome and pin Dotie for instant access to the calculator.",
     step2Title: "Highlight to convert",
     step2Desc: "Select any price or amount on a webpage, then click the ₫ badge nearby to see the conversion.",
     step3Title: "Customize in Settings",

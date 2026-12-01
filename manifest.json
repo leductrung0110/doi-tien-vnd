@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "Currency Converter",
-  "version": "1.7.4",
+  "name": "Dotie",
+  "version": "1.8.0",
   "description": "Bôi đen số tiền ngoại tệ để xem quy đổi, hoặc bấm vào biểu tượng để đổi tiền giữa bất kỳ hai đơn vị nào.",
   "permissions": [
     "storage"

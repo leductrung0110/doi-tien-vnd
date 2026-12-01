@@ -1,4 +1,4 @@
-# Currency Converter
+# Dotie
 
 [English](#english) · [Tiếng Việt](#tiếng-việt)
 
