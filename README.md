@@ -1,4 +1,4 @@
-# Dotie
+# [Dotie](https://chromewebstore.google.com/detail/jljkcoogbcgbgicflnlcbamadfgkocej?utm_source=item-share-cb)
 
 [English](#english) · [Tiếng Việt](#tiếng-việt)
 
@@ -61,6 +61,8 @@ If you find this extension helpful for your daily work or shopping, you can open
 
 <a id="tiếng-việt"></a>
 ## Tiếng Việt
+
+[Trải nghiệm ngay!!!](https://chromewebstore.google.com/detail/jljkcoogbcgbgicflnlcbamadfgkocej?utm_source=item-share-cb)
 
 Tiện ích mở rộng cho Chrome giúp quy đổi nhanh tiền tệ trực tiếp khi lướt web hoặc qua cửa sổ popup gọn nhẹ, hỗ trợ **48 loại tiền tệ** phổ biến trên thế giới.
 
