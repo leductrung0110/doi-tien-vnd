@@ -1,58 +1,20 @@
 // Module dùng chung cho background.js, content.js, popup.js và welcome.js.
 // Gắn lên globalThis.DotieShared để chạy đồng thời trên Browser Extension, trang web thường và Node.js test.
 ((root) => {
-  const CURRENCIES = [
-    { code: "VND", names: { vi: "Đồng Việt Nam", en: "Vietnamese Dong" } },
-    { code: "USD", names: { vi: "Đô la Mỹ", en: "US Dollar" } },
-    { code: "EUR", names: { vi: "Euro", en: "Euro" } },
-    { code: "JPY", names: { vi: "Yên Nhật", en: "Japanese Yen" } },
-    { code: "CNY", names: { vi: "Nhân dân tệ (Trung Quốc)", en: "Chinese Yuan" } },
-    { code: "KRW", names: { vi: "Won Hàn Quốc", en: "South Korean Won" } },
-    { code: "THB", names: { vi: "Bạt Thái (Baht)", en: "Thai Baht" } },
-    { code: "GBP", names: { vi: "Bảng Anh", en: "British Pound" } },
-    { code: "AUD", names: { vi: "Đô la Úc", en: "Australian Dollar" } },
-    { code: "CAD", names: { vi: "Đô la Canada", en: "Canadian Dollar" } },
-    { code: "SGD", names: { vi: "Đô la Singapore", en: "Singapore Dollar" } },
-    { code: "HKD", names: { vi: "Đô la Hồng Kông", en: "Hong Kong Dollar" } },
-    { code: "TWD", names: { vi: "Đô la Đài Loan", en: "Taiwan Dollar" } },
-    { code: "CHF", names: { vi: "Franc Thụy Sĩ", en: "Swiss Franc" } },
-    { code: "NZD", names: { vi: "Đô la New Zealand", en: "New Zealand Dollar" } },
-    { code: "MYR", names: { vi: "Ringgit Malaysia", en: "Malaysian Ringgit" } },
-    { code: "IDR", names: { vi: "Rupiah Indonesia", en: "Indonesian Rupiah" } },
-    { code: "PHP", names: { vi: "Peso Philippines", en: "Philippine Peso" } },
-    { code: "INR", names: { vi: "Rupee Ấn Độ", en: "Indian Rupee" } },
-    { code: "RUB", names: { vi: "Rúp Nga", en: "Russian Ruble" } },
-    { code: "AED", names: { vi: "Dirham UAE", en: "UAE Dirham" } },
-    { code: "SAR", names: { vi: "Riyal Ả Rập Xê Út", en: "Saudi Riyal" } },
-    { code: "QAR", names: { vi: "Riyal Qatar", en: "Qatari Riyal" } },
-    { code: "KWD", names: { vi: "Dinar Kuwait", en: "Kuwaiti Dinar" } },
-    { code: "SEK", names: { vi: "Krona Thụy Điển", en: "Swedish Krona" } },
-    { code: "NOK", names: { vi: "Krone Na Uy", en: "Norwegian Krone" } },
-    { code: "DKK", names: { vi: "Krone Đan Mạch", en: "Danish Krone" } },
-    { code: "PLN", names: { vi: "Złoty Ba Lan", en: "Polish Zloty" } },
-    { code: "CZK", names: { vi: "Koruna Séc", en: "Czech Koruna" } },
-    { code: "HUF", names: { vi: "Forint Hungary", en: "Hungarian Forint" } },
-    { code: "RON", names: { vi: "Leu Romania", en: "Romanian Leu" } },
-    { code: "UAH", names: { vi: "Hryvnia Ukraine", en: "Ukrainian Hryvnia" } },
-    { code: "TRY", names: { vi: "Lira Thổ Nhĩ Kỳ", en: "Turkish Lira" } },
-    { code: "ILS", names: { vi: "Shekel Israel", en: "Israeli Shekel" } },
-    { code: "EGP", names: { vi: "Bảng Ai Cập", en: "Egyptian Pound" } },
-    { code: "ZAR", names: { vi: "Rand Nam Phi", en: "South African Rand" } },
-    { code: "NGN", names: { vi: "Naira Nigeria", en: "Nigerian Naira" } },
-    { code: "BRL", names: { vi: "Real Brazil", en: "Brazilian Real" } },
-    { code: "MXN", names: { vi: "Peso Mexico", en: "Mexican Peso" } },
-    { code: "ARS", names: { vi: "Peso Argentina", en: "Argentine Peso" } },
-    { code: "CLP", names: { vi: "Peso Chile", en: "Chilean Peso" } },
-    { code: "COP", names: { vi: "Peso Colombia", en: "Colombian Peso" } },
-    { code: "LAK", names: { vi: "Kíp Lào", en: "Lao Kip" } },
-    { code: "KHR", names: { vi: "Riel Campuchia", en: "Cambodian Riel" } },
-    { code: "MMK", names: { vi: "Kyat Myanmar", en: "Myanmar Kyat" } },
-    { code: "BND", names: { vi: "Đô la Brunei", en: "Brunei Dollar" } },
-    { code: "PKR", names: { vi: "Rupee Pakistan", en: "Pakistani Rupee" } },
-    { code: "BDT", names: { vi: "Taka Bangladesh", en: "Bangladeshi Taka" } }
+  const CODES = [
+    "VND", "USD", "EUR", "JPY", "CNY", "KRW", "THB", "GBP",
+    "AUD", "CAD", "SGD", "HKD", "TWD", "CHF", "NZD", "MYR",
+    "IDR", "PHP", "INR", "RUB", "AED", "SAR", "QAR", "KWD",
+    "SEK", "NOK", "DKK", "PLN", "CZK", "HUF", "RON", "UAH",
+    "TRY", "ILS", "EGP", "ZAR", "NGN", "BRL", "MXN", "ARS",
+    "CLP", "COP", "LAK", "KHR", "MMK", "BND", "PKR", "BDT"
   ];
 
-  const CODES = CURRENCIES.map((c) => c.code);
+  // Danh sách ngôn ngữ hiển thị (chỉ cần thêm dòng ở đây + file locales/<code>.json là có ngôn ngữ mới)
+  const SUPPORTED_LANGS = [
+    { code: "vi", label: "Tiếng Việt" },
+    { code: "en", label: "English" }
+  ];
 
   const DEFAULT_SETTINGS = {
     pageTarget: "VND",
@@ -75,6 +37,38 @@
     STORE_REVIEW_URL: "",
     FIREFOX_REVIEW_URL: ""
   };
+
+  // Tự động lấy tên tiền tệ theo bất kỳ ngôn ngữ nào bằng Intl.DisplayNames
+  const displayNamesCache = new Map();
+  function getCurrencyName(code, lang = "vi") {
+    try {
+      if (typeof Intl !== "undefined" && Intl.DisplayNames) {
+        let dn = displayNamesCache.get(lang);
+        if (!dn) {
+          dn = new Intl.DisplayNames([lang], { type: "currency" });
+          displayNamesCache.set(lang, dn);
+        }
+        return dn.of(code) || code;
+      }
+    } catch (e) { /* fallback về mã tiền */ }
+    return code;
+  }
+
+  // Nạp file ngôn ngữ locales/<lang>.json (có cache trong bộ nhớ)
+  const localeCache = new Map();
+  async function loadLocale(lang) {
+    const code = normalizeLang(lang);
+    if (localeCache.has(code)) return localeCache.get(code);
+    const rel = `locales/${code}.json`;
+    const url = (typeof chrome !== "undefined" && chrome.runtime && chrome.runtime.getURL)
+      ? chrome.runtime.getURL(rel)
+      : rel;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`Locale ${code} not found`);
+    const json = await res.json();
+    localeCache.set(code, json);
+    return json;
+  }
 
   // Chuẩn hóa chuỗi số (hỗ trợ dấu phẩy/chấm/khoảng trắng ngăn hàng nghìn và thập phân kiểu Âu)
   function parseNumber(raw) {
@@ -104,8 +98,8 @@
     return "";
   }
 
-  function normalizeLang(lang, supported = ["vi", "en"]) {
-    return supported.includes(lang) ? lang : "vi";
+  function normalizeLang(lang) {
+    return SUPPORTED_LANGS.some((l) => l.code === lang) ? lang : "vi";
   }
 
   function getEffectiveTheme(saved) {
@@ -152,10 +146,12 @@
   };
 
   const api = {
-    CURRENCIES,
     CODES,
+    SUPPORTED_LANGS,
     DEFAULT_SETTINGS,
     APP_LINKS,
+    getCurrencyName,
+    loadLocale,
     parseNumber,
     words,
     normalizeLang,

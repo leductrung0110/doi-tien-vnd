@@ -1,78 +1,12 @@
 // ---------- Dữ liệu & hàm dùng chung từ shared.js ----------
 const {
-  CURRENCIES, DEFAULT_SETTINGS, APP_LINKS,
-  parseNumber, words, normalizeLang, getEffectiveTheme, applyThemeAttr, Storage
+  CODES, SUPPORTED_LANGS, DEFAULT_SETTINGS, APP_LINKS,
+  getCurrencyName, loadLocale, parseNumber, words, normalizeLang, getEffectiveTheme, applyThemeAttr, Storage
 } = globalThis.DotieShared;
 
-const I18N = {
-  vi: {
-    appTitle: "Đổi tiền", tagline: "Tỷ giá trực tuyến",
-    amountLabel: "Số tiền", amountPlaceholder: "Nhập số tiền",
-    fromLabel: "Từ", toLabel: "Sang", swapTitle: "Đổi chiều",
-    loadingRates: "Đang tải tỷ giá…", enterAmount: "Nhập số tiền để xem kết quả.",
-    fetchErr: "Không lấy được tỷ giá. Kiểm tra kết nối mạng rồi mở lại nhé.",
-    settingsBtnTitle: "Cài đặt", rateBtnTitle: "Đánh giá trên Chrome Web Store",
-    settingsTitle: "Cài đặt", doneBtn: "‹ Quay lại",
-    generalSettings: "Cài đặt chung", pageSettings: "Chuyển đổi trên trang",
-    langLabel: "Ngôn ngữ hiển thị", langSub: "Chọn ngôn ngữ giao diện",
-    popupSizeLabel: "Kích cỡ popup", popupSizeSub: "Tỷ lệ hiển thị tiện ích",
-    sizeSm: "Nhỏ", sizeMd: "Vừa", sizeLg: "Lớn",
-    pageTargetLabel: "Ngoại tệ đổi sang", pageTargetSub: "Đơn vị đích khi quét ngoại tệ",
-    vndTargetLabel: "Tiền Việt đổi sang", vndTargetSub: "Đơn vị đích khi quét VND",
-    autoShowTitle: "Hiện kết quả ngay", autoShowSub: "Bỏ qua nút ₫ khi bôi đen",
-    plainOnTitle: "Đổi số không kèm đơn vị", plainOnSub: "Tự nhận diện số thuần trên trang",
-    plainFromLabel: "Mặc định từ",
-    donateSummary: "☕ Mời tác giả ly cà phê",
-    donateModalTitle: "Mời Tác Giả Ly Cà Phê ☕",
-    donateDesc: "Nếu extension hữu ích, bạn có thể ủng hộ để duy trì và phát triển thêm:",
-    bankLabel: "Ngân hàng:", accLabel: "Số tài khoản:", ownerLabel: "Chủ tài khoản:",
-    copyStk: "Sao chép STK", momoLabel: "Ví MoMo", qrHint: "Quét mã QR",
-    rateBy: "Tỷ giá bởi ", dataAt: "Dữ liệu lúc", compare: "Đối chiếu: ",
-    refNote: "Lưu ý: Tỷ giá chỉ mang tính tham khảo.",
-    copy: "Sao chép", copied: "Đã chép ✓",
-    justNow: "vừa xong", minsAgo: "phút trước", hoursAgo: "giờ trước", daysAgo: "ngày trước",
-    themeToLight: "Chuyển sang giao diện Sáng", themeToDark: "Chuyển sang giao diện Tối",
-    privacyPolicy: "Chính sách quyền riêng tư",
-    suggestFeature: "Suggest a feature",
-    searchCurrency: "Tìm mã hoặc tên tiền…",
-    noCurrencyFound: "Không tìm thấy"
-  },
-  en: {
-    appTitle: "Dotie", tagline: "Live exchange rates",
-    amountLabel: "Amount", amountPlaceholder: "Enter amount",
-    fromLabel: "From", toLabel: "To", swapTitle: "Swap currencies",
-    loadingRates: "Loading exchange rates…", enterAmount: "Enter an amount to convert.",
-    fetchErr: "Unable to load rates. Check your internet connection and try again.",
-    settingsBtnTitle: "Settings", rateBtnTitle: "Rate on Chrome Web Store",
-    settingsTitle: "Settings", doneBtn: "‹ Back",
-    generalSettings: "General", pageSettings: "Page conversion",
-    langLabel: "Display language", langSub: "Choose interface language",
-    popupSizeLabel: "Popup size", popupSizeSub: "Extension display scale",
-    sizeSm: "Small", sizeMd: "Medium", sizeLg: "Large",
-    pageTargetLabel: "Foreign currency to", pageTargetSub: "Target when selecting foreign currency",
-    vndTargetLabel: "VND converts to", vndTargetSub: "Target when selecting VND",
-    autoShowTitle: "Show result immediately", autoShowSub: "Skip ₫ button on selection",
-    plainOnTitle: "Convert plain numbers", plainOnSub: "Detect numbers without currency symbol",
-    plainFromLabel: "Default from",
-    donateSummary: "☕ Buy the author a coffee",
-    donateModalTitle: "Buy the Author a Coffee ☕",
-    donateDesc: "If you find this extension helpful, you can support its development:",
-    bankLabel: "Bank:", accLabel: "Account:", ownerLabel: "Account name:",
-    copyStk: "Copy account", momoLabel: "MoMo Wallet", qrHint: "Scan QR code",
-    rateBy: "Rates by ", dataAt: "Updated", compare: "Compare: ",
-    refNote: "Note: Exchange rates are for reference only.",
-    copy: "Copy", copied: "Copied ✓",
-    justNow: "just now", minsAgo: "min ago", hoursAgo: "hr ago", daysAgo: "days ago",
-    themeToLight: "Switch to Light mode", themeToDark: "Switch to Dark mode",
-    privacyPolicy: "Privacy Policy",
-    suggestFeature: "Suggest a feature",
-    searchCurrency: "Search currency…",
-    noCurrencyFound: "No results"
-  }
-};
-
-let LANG = "vi";
-const t = (k) => (I18N[LANG] || I18N.vi)[k] || k;
+let LANG = DEFAULT_SETTINGS.lang;
+let DICT = {};
+const t = (k) => DICT[k] || k;
 
 const $ = (id) => document.getElementById(id);
 const amountEl = $("amount"), fromEl = $("from"), toEl = $("to"), targetEl = $("pageTarget"), vndTargetEl = $("vndTarget"), plainOnEl = $("plainOn"), plainFromEl = $("plainFrom"), plainToEl = $("plainTo"), autoShowEl = $("autoShow"), langSelectEl = $("langSelect"), popupSizeEl = $("popupSize"), resultEl = $("result");
@@ -196,15 +130,26 @@ function render(note) {
 function fillSelect(sel, list) {
   const prev = sel.value;
   sel.textContent = "";
-  list.forEach((item) => {
+  list.forEach((code) => {
     const o = document.createElement("option");
-    o.value = item.code;
-    o.textContent = `${item.code} — ${item.names[LANG] || item.names.vi}`;
+    o.value = code;
+    o.textContent = `${code} — ${getCurrencyName(code, LANG)}`;
     sel.appendChild(o);
   });
   if (prev) sel.value = prev;
   if (sel._cselSync) sel._cselSync();
 }
+
+function fillLangSelect() {
+  langSelectEl.textContent = "";
+  SUPPORTED_LANGS.forEach(({ code, label }) => {
+    const o = document.createElement("option");
+    o.value = code;
+    o.textContent = label;
+    langSelectEl.appendChild(o);
+  });
+}
+fillLangSelect();
 
 // ---------- Custom Searchable Select ----------
 const normalizeSearch = (s) => String(s || "")
@@ -369,8 +314,12 @@ function enhanceSelect(sel, { searchable = true } = {}) {
 [fromEl, toEl, targetEl, vndTargetEl, plainFromEl, plainToEl].forEach((s) => enhanceSelect(s, { searchable: true }));
 enhanceSelect(langSelectEl, { searchable: false });
 
-function applyLang(lang) {
-  LANG = normalizeLang(lang, Object.keys(I18N));
+async function applyLang(lang) {
+  LANG = normalizeLang(lang);
+  try {
+    const loc = await loadLocale(LANG);
+    DICT = loc.popup || {};
+  } catch (e) { /* giữ nguyên DICT hiện có nếu lỗi đọc file */ }
   document.documentElement.lang = LANG;
   document.querySelectorAll("[data-i18n]").forEach((el) => {
     el.textContent = t(el.dataset.i18n);
@@ -400,11 +349,11 @@ function syncPlainPairState() {
 }
 async function init() {
   const stored = await Storage.get(["popupState", ...Object.keys(DEFAULT_SETTINGS)]);
-  LANG = normalizeLang(stored.lang, Object.keys(I18N));
+  LANG = normalizeLang(stored.lang);
   langSelectEl.value = LANG;
   popupSizeEl.value = ["sm", "md", "lg"].includes(stored.popupSize) ? stored.popupSize : DEFAULT_SETTINGS.popupSize;
   syncPopupSizeSeg();
-  applyLang(LANG);
+  await applyLang(LANG);
   applyTheme(stored.theme);
   const state = Object.assign({ amount: "100", from: "USD", to: "VND" }, stored.popupState || {});
 
@@ -413,13 +362,13 @@ async function init() {
   if (!resp || !resp.ok) {
     resultEl.textContent = "";
     resultEl.appendChild(mk("div", "error", t("fetchErr")));
-    fillSelect(fromEl, CURRENCIES); fillSelect(toEl, CURRENCIES); fillSelect(targetEl, CURRENCIES); fillSelect(vndTargetEl, CURRENCIES); fillSelect(plainFromEl, CURRENCIES); fillSelect(plainToEl, CURRENCIES);
+    fillSelect(fromEl, CODES); fillSelect(toEl, CODES); fillSelect(targetEl, CODES); fillSelect(vndTargetEl, CODES); fillSelect(plainFromEl, CODES); fillSelect(plainToEl, CODES);
     return;
   }
   rates = resp.data.rates;
   meta = resp.data;
 
-  const list = CURRENCIES.filter((c) => rates[c.code]);
+  const list = CODES.filter((c) => rates[c]);
   fillSelect(fromEl, list); fillSelect(toEl, list); fillSelect(targetEl, list); fillSelect(vndTargetEl, list); fillSelect(plainFromEl, list); fillSelect(plainToEl, list);
 
   amountEl.value = state.amount;
@@ -464,10 +413,10 @@ document.querySelectorAll("#popupSizeSeg .seg-btn").forEach((btn) => {
     save();
   });
 });
-langSelectEl.addEventListener("change", () => {
-  applyLang(langSelectEl.value);
+langSelectEl.addEventListener("change", async () => {
+  await applyLang(langSelectEl.value);
   applyTheme(document.documentElement.getAttribute("data-theme"));
-  const list = rates ? CURRENCIES.filter((c) => rates[c.code]) : CURRENCIES;
+  const list = rates ? CODES.filter((c) => rates[c]) : CODES;
   fillSelect(fromEl, list); fillSelect(toEl, list); fillSelect(targetEl, list); fillSelect(vndTargetEl, list); fillSelect(plainFromEl, list); fillSelect(plainToEl, list);
   render();
   save();

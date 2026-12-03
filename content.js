@@ -4,33 +4,30 @@
 
   const {
     CODES, DEFAULT_SETTINGS, APP_LINKS,
-    parseNumber, words, normalizeLang, Storage
+    loadLocale, parseNumber, words, normalizeLang, Storage
   } = globalThis.DotieShared;
 
-  const I18N = {
-    vi: {
-      copy: "Sao chép", copied: "Đã chép ✓", compare: "Đối chiếu: ",
-      fetchErr: "Không lấy được tỷ giá. Kiểm tra kết nối mạng nhé.",
-      unsupportedPlain: "Chưa hỗ trợ loại tiền đã chọn.",
-      unsupportedCur: (c) => `Chưa hỗ trợ tiền tệ ${c}.`,
-      ambigJpy: "Nếu là Yên Nhật (JPY)", ambigCny: "Nếu là Nhân dân tệ (CNY)",
-      refNote: "tham khảo", justNow: "vừa xong", minsAgo: "phút trước", hrsAgo: "giờ trước",
-      badgeTitle: "Đổi sang tiền Việt"
-    },
-    en: {
-      copy: "Copy", copied: "Copied ✓", compare: "Compare: ",
-      fetchErr: "Unable to fetch rates. Please check your connection.",
-      unsupportedPlain: "Selected currency is not supported.",
-      unsupportedCur: (c) => `Currency ${c} is not supported.`,
-      ambigJpy: "If Japanese Yen (JPY)", ambigCny: "If Chinese Yuan (CNY)",
-      refNote: "reference only", justNow: "just now", minsAgo: "min ago", hrsAgo: "hr ago",
-      badgeTitle: "Convert currency"
-    }
+  let DICT = {
+    copy: "Sao chép", copied: "Đã chép ✓", compare: "Đối chiếu: ",
+    fetchErr: "Không lấy được tỷ giá. Kiểm tra kết nối mạng nhé.",
+    unsupportedPlain: "Chưa hỗ trợ loại tiền đã chọn.",
+    unsupportedCur: "Chưa hỗ trợ tiền tệ {code}.",
+    ambigJpy: "Nếu là Yên Nhật (JPY)", ambigCny: "Nếu là Nhân dân tệ (CNY)",
+    refNote: "tham khảo", justNow: "vừa xong", minsAgo: "phút trước", hrsAgo: "giờ trước",
+    badgeTitle: "Đổi sang tiền Việt"
   };
-  const t = (k, ...args) => {
-    const val = (I18N[LANG] || I18N.vi)[k];
-    return typeof val === "function" ? val(...args) : val;
+  const t = (k, vars) => {
+    let val = DICT[k] || k;
+    if (vars) Object.entries(vars).forEach(([vk, vv]) => { val = val.replace(`{${vk}}`, vv); });
+    return val;
   };
+  async function syncLocale(lang) {
+    LANG = normalizeLang(lang);
+    try {
+      const loc = await loadLocale(LANG);
+      if (loc && loc.content) DICT = loc.content;
+    } catch (e) { /* dùng fallback mặc định */ }
+  }
 
   // ---------- Cài đặt cho trường hợp chỉ bôi đen một con số & giao diện Sáng/Tối ----------
   const PLAIN = { on: DEFAULT_SETTINGS.plainOn, from: DEFAULT_SETTINGS.plainFrom, to: DEFAULT_SETTINGS.plainTo };
@@ -45,7 +42,7 @@
     if (st.plainFrom) PLAIN.from = st.plainFrom;
     if (st.plainTo) PLAIN.to = st.plainTo;
     if (st.autoShow !== undefined) AUTO_SHOW = st.autoShow === true;
-    if (st.lang) LANG = normalizeLang(st.lang, Object.keys(I18N));
+    if (st.lang) syncLocale(st.lang);
     if (["sm", "md", "lg"].includes(st.popupSize)) POPUP_SIZE = st.popupSize;
     if (st.theme !== undefined) {
       THEME = st.theme || "";
@@ -347,7 +344,7 @@
       const st = await Storage.get(["pageTarget", "vndTarget", "lang", "popupSize"]);
       TARGET = st.pageTarget || DEFAULT_SETTINGS.pageTarget;
       VND_TARGET = st.vndTarget || DEFAULT_SETTINGS.vndTarget;
-      if (st.lang) LANG = normalizeLang(st.lang, Object.keys(I18N));
+      if (st.lang) await syncLocale(st.lang);
       if (["sm", "md", "lg"].includes(st.popupSize)) POPUP_SIZE = st.popupSize;
       if (resp && resp.ok) {
         if (!resp.data.rates[TARGET]) TARGET = DEFAULT_SETTINGS.pageTarget;
@@ -373,7 +370,7 @@
         const names = { JPY: t("ambigJpy"), CNY: t("ambigCny") };
         order.forEach((c) => box.appendChild(buildRow(money.amount, c, rates, names[c])));
       } else if (!rates[money.cur] || !rates[targetFor(money.cur)]) {
-        box.appendChild(el("div", "err", t("unsupportedCur", money.cur)));
+        box.appendChild(el("div", "err", t("unsupportedCur", { code: money.cur })));
       } else {
         box.appendChild(buildRow(money.amount, money.cur, rates));
       }
@@ -480,7 +477,7 @@
     try {
       const st = await Storage.get(["autoShow", "lang"]);
       if (st.autoShow !== undefined) AUTO_SHOW = st.autoShow === true;
-      if (st.lang) LANG = normalizeLang(st.lang, Object.keys(I18N));
+      if (st.lang) await syncLocale(st.lang);
     } catch (e) { /* ngoài môi trường extension */ }
 
     if (AUTO_SHOW) {
