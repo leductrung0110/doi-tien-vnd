@@ -581,9 +581,15 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
-// Gắn link đánh giá trên Chrome Web Store (tự động lấy ID của extension hoặc điền link cố định nếu cần)
+// Gắn link đánh giá trên Chrome Web Store / Firefox Add-ons
 const STORE_REVIEW_URL = "";
-$("rateBtn").href = STORE_REVIEW_URL || `https://chromewebstore.google.com/detail/${chrome.runtime.id}/reviews`;
+const FIREFOX_REVIEW_URL = "";
+if (navigator.userAgent.includes("Firefox")) {
+  if (FIREFOX_REVIEW_URL) $("rateBtn").href = FIREFOX_REVIEW_URL;
+  else $("rateBtn").classList.add("hidden");
+} else {
+  $("rateBtn").href = STORE_REVIEW_URL || `https://chromewebstore.google.com/detail/${chrome.runtime.id}/reviews`;
+}
 
 // Gắn link trang Chính sách quyền riêng tư (dán URL Netlify/web vào đây; nếu để trống sẽ mở file privacy.html nội bộ)
 const PRIVACY_URL = "https://currency-converter-privacy.netlify.app";
