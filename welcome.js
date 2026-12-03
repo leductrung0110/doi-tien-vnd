@@ -1,7 +1,7 @@
 // Đồng bộ giao diện Sáng/Tối và ngôn ngữ Việt/Anh cho trang hướng dẫn
+const { getEffectiveTheme, applyThemeAttr, normalizeLang, Storage } = globalThis.DotieShared;
 const themeBtn = document.getElementById("themeToggle");
 const langBtn = document.getElementById("langToggle");
-const hasExtStorage = typeof chrome !== "undefined" && chrome.storage && chrome.storage.local;
 
 const I18N = {
   vi: {
@@ -54,22 +54,15 @@ const I18N = {
 
 let LANG = "vi";
 
-function getEffectiveTheme(saved) {
-  if (saved === "dark" || saved === "light") return saved;
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-}
-
 function applyTheme(saved) {
-  const mode = getEffectiveTheme(saved);
-  if (saved === "dark" || saved === "light") document.documentElement.setAttribute("data-theme", saved);
-  else document.documentElement.removeAttribute("data-theme");
+  const mode = applyThemeAttr(saved);
   themeBtn.title = mode === "dark"
     ? (LANG === "en" ? "Switch to Light mode" : "Chuyển sang giao diện Sáng")
     : (LANG === "en" ? "Switch to Dark mode" : "Chuyển sang giao diện Tối");
 }
 
 function applyLang(lang) {
-  LANG = lang === "en" ? "en" : "vi";
+  LANG = normalizeLang(lang, Object.keys(I18N));
   const dict = I18N[LANG];
   document.documentElement.lang = LANG;
   document.title = dict.docTitle;
@@ -84,19 +77,7 @@ function applyLang(lang) {
   applyTheme(document.documentElement.getAttribute("data-theme"));
 }
 
-async function loadPrefs() {
-  if (hasExtStorage) {
-    return await chrome.storage.local.get(["theme", "lang"]);
-  }
-  return { theme: localStorage.getItem("theme"), lang: localStorage.getItem("lang") };
-}
-
-function savePref(obj) {
-  if (hasExtStorage) chrome.storage.local.set(obj);
-  else Object.entries(obj).forEach(([k, v]) => localStorage.setItem(k, v));
-}
-
-loadPrefs()
+Storage.get(["theme", "lang"])
   .then(({ theme, lang }) => {
     applyLang(lang);
     applyTheme(theme);
@@ -106,29 +87,26 @@ loadPrefs()
     applyTheme(null);
   });
 
-if (hasExtStorage) {
-  chrome.storage.onChanged.addListener((changes, area) => {
-    if (area !== "local") return;
-    if (changes.lang) applyLang(changes.lang.newValue);
-    if (changes.theme) applyTheme(changes.theme.newValue);
-  });
-}
+Storage.onChanged((changes) => {
+  if (changes.lang) applyLang(changes.lang.newValue);
+  if (changes.theme) applyTheme(changes.theme.newValue);
+});
 
 themeBtn.addEventListener("click", async () => {
-  const { theme } = await loadPrefs().catch(() => ({ theme: document.documentElement.getAttribute("data-theme") }));
+  const { theme } = await Storage.get(["theme"]).catch(() => ({ theme: document.documentElement.getAttribute("data-theme") }));
   const next = getEffectiveTheme(theme) === "dark" ? "light" : "dark";
   applyTheme(next);
-  savePref({ theme: next });
+  Storage.set({ theme: next });
 });
 
 langBtn.addEventListener("click", () => {
   const next = LANG === "en" ? "vi" : "en";
   applyLang(next);
-  savePref({ lang: next });
+  Storage.set({ lang: next });
 });
 
-// Chỉ nạp content.js trực tiếp khi mở dưới dạng trang nội bộ của extension (tránh chạy 2 lần nếu mở qua http/file)
-if (location.protocol === "chrome-extension:") {
+// Chỉ nạp content.js trực tiếp khi mở dưới dạng trang nội bộ của extension (hỗ trợ cả Chrome và Firefox)
+if (location.protocol === "chrome-extension:" || location.protocol === "moz-extension:") {
   const s = document.createElement("script");
   s.src = "content.js";
   document.body.appendChild(s);

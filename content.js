@@ -2,19 +2,50 @@
   if (window.__doiTienVndInit) return;
   window.__doiTienVndInit = true;
 
+  const {
+    CODES, DEFAULT_SETTINGS, APP_LINKS,
+    parseNumber, words, normalizeLang, Storage
+  } = globalThis.DotieShared;
+
+  const I18N = {
+    vi: {
+      copy: "Sao chép", copied: "Đã chép ✓", compare: "Đối chiếu: ",
+      fetchErr: "Không lấy được tỷ giá. Kiểm tra kết nối mạng nhé.",
+      unsupportedPlain: "Chưa hỗ trợ loại tiền đã chọn.",
+      unsupportedCur: (c) => `Chưa hỗ trợ tiền tệ ${c}.`,
+      ambigJpy: "Nếu là Yên Nhật (JPY)", ambigCny: "Nếu là Nhân dân tệ (CNY)",
+      refNote: "tham khảo", justNow: "vừa xong", minsAgo: "phút trước", hrsAgo: "giờ trước",
+      badgeTitle: "Đổi sang tiền Việt"
+    },
+    en: {
+      copy: "Copy", copied: "Copied ✓", compare: "Compare: ",
+      fetchErr: "Unable to fetch rates. Please check your connection.",
+      unsupportedPlain: "Selected currency is not supported.",
+      unsupportedCur: (c) => `Currency ${c} is not supported.`,
+      ambigJpy: "If Japanese Yen (JPY)", ambigCny: "If Chinese Yuan (CNY)",
+      refNote: "reference only", justNow: "just now", minsAgo: "min ago", hrsAgo: "hr ago",
+      badgeTitle: "Convert currency"
+    }
+  };
+  const t = (k, ...args) => {
+    const val = (I18N[LANG] || I18N.vi)[k];
+    return typeof val === "function" ? val(...args) : val;
+  };
+
   // ---------- Cài đặt cho trường hợp chỉ bôi đen một con số & giao diện Sáng/Tối ----------
-  const PLAIN = { on: true, from: "USD", to: "VND" };
-  let THEME = ""; // "light" | "dark" | "" (theo hệ thống)
-  let AUTO_SHOW = false; // false: hiện logo ₫ trước (mặc định); true: hiện thẳng bảng quy đổi
-  let LANG = "vi"; // "vi" | "en"
-  let POPUP_SIZE = "md"; // "sm" | "md" | "lg"
+  const PLAIN = { on: DEFAULT_SETTINGS.plainOn, from: DEFAULT_SETTINGS.plainFrom, to: DEFAULT_SETTINGS.plainTo };
+  let THEME = DEFAULT_SETTINGS.theme;
+  let AUTO_SHOW = DEFAULT_SETTINGS.autoShow;
+  let LANG = DEFAULT_SETTINGS.lang;
+  let POPUP_SIZE = DEFAULT_SETTINGS.popupSize;
+  const SETTINGS_KEYS = Object.keys(DEFAULT_SETTINGS);
   const applyPlain = (st) => {
     if (!st) return;
     if (st.plainOn !== undefined) PLAIN.on = st.plainOn !== false;
     if (st.plainFrom) PLAIN.from = st.plainFrom;
     if (st.plainTo) PLAIN.to = st.plainTo;
     if (st.autoShow !== undefined) AUTO_SHOW = st.autoShow === true;
-    if (st.lang) LANG = st.lang === "en" ? "en" : "vi";
+    if (st.lang) LANG = normalizeLang(st.lang, Object.keys(I18N));
     if (["sm", "md", "lg"].includes(st.popupSize)) POPUP_SIZE = st.popupSize;
     if (st.theme !== undefined) {
       THEME = st.theme || "";
@@ -25,11 +56,10 @@
     }
   };
   try {
-    chrome.storage.local.get(["plainOn", "plainFrom", "plainTo", "autoShow", "theme", "lang", "popupSize"]).then(applyPlain);
-    chrome.storage.onChanged.addListener((changes, area) => {
-      if (area !== "local") return;
+    Storage.get(SETTINGS_KEYS).then(applyPlain);
+    Storage.onChanged((changes) => {
       const st = {};
-      ["plainOn", "plainFrom", "plainTo", "autoShow", "theme", "lang", "popupSize"].forEach((k) => { if (changes[k]) st[k] = changes[k].newValue; });
+      SETTINGS_KEYS.forEach((k) => { if (changes[k]) st[k] = changes[k].newValue; });
       applyPlain(st);
     });
   } catch (e) { /* ngoài môi trường extension */ }
@@ -57,13 +87,7 @@
     "៛": "KHR", "riel": "KHR", "Ft": "HUF", "lei": "RON",
     "₫": "VND", "đ": "VND", "VNĐ": "VND", "đồng": "VND"
   };
-  const CODES = [
-    "USD", "EUR", "GBP", "JPY", "CNY", "KRW", "THB", "INR", "AUD", "CAD", "SGD", "HKD", "TWD",
-    "CHF", "NZD", "MYR", "IDR", "PHP", "RUB", "AED", "SEK", "NOK", "DKK", "PLN", "CZK", "TRY",
-    "BRL", "MXN", "VND", "ZAR", "SAR", "QAR", "KWD", "LAK", "KHR", "MMK", "BND", "ILS", "EGP",
-    "HUF", "RON", "UAH", "NGN", "ARS", "CLP", "COP", "PKR", "BDT"
-  ];
-
+  // Danh sách CODES lấy trực tiếp từ DotieShared.CURRENCIES
   const TOKEN_MAP = {};
   Object.entries(SYMBOLS).forEach(([k, v]) => { TOKEN_MAP[k.toLowerCase()] = v; });
   CODES.forEach((c) => { TOKEN_MAP[c.toLowerCase()] = c; });
@@ -87,26 +111,7 @@
     "万": 1e4, "萬": 1e4, "億": 1e8, "亿": 1e8
   };
 
-  // Chuẩn hóa chuỗi số (hỗ trợ cả dấu phẩy/chấm/khoảng trắng ngăn hàng nghìn và thập phân kiểu Âu)
-  function parseNumber(raw) {
-    const s = String(raw).replace(/[\s\u00A0]+/g, "");
-    const hasComma = s.includes(","), hasDot = s.includes(".");
-    if (hasComma && hasDot) {
-      const dec = s.lastIndexOf(",") > s.lastIndexOf(".") ? "," : ".";
-      const thou = dec === "," ? "." : ",";
-      return parseFloat(s.split(thou).join("").replace(dec, "."));
-    }
-    if (hasComma) {
-      if (/^\d{1,3}(,\d{3})+$/.test(s)) return parseFloat(s.replace(/,/g, ""));
-      // Dấu phẩy + không phải nhóm 3 → thập phân kiểu Âu (vd: 50,5)
-      return parseFloat(s.replace(",", "."));
-    }
-    if (hasDot && (s.match(/\./g) || []).length > 1) return parseFloat(s.replace(/\./g, ""));
-    // Đúng 3 chữ số sau dấu chấm → luôn là dấu phân cách nghìn (50.000 = 50,000)
-    // bất kể tiền tệ, vì giá trị thập phân thực tế hiếm khi có đúng 3 số 0
-    if (hasDot && /^\d{1,3}\.\d{3}$/.test(s)) return parseFloat(s.replace(".", ""));
-    return parseFloat(s);
-  }
+  // parseNumber được nạp từ DotieShared.parseNumber
 
   // Tách số tiền, đơn vị tiền tệ và hậu tố (k, triệu, tỷ...) từ đoạn văn bản bôi đen
   function parseMoney(text) {
@@ -149,12 +154,6 @@
     const num = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: d }).format(n);
     return code === "VND" ? num + " ₫" : num + " " + code;
   };
-  function words(n) {
-    const f = (x) => new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 }).format(x);
-    if (n >= 1e9) return "≈ " + f(n / 1e9) + " tỷ";
-    if (n >= 1e6) return "≈ " + f(n / 1e6) + " triệu";
-    return "";
-  }
 
   // ---------- Giao diện (Shadow DOM để không bị CSS của trang ảnh hưởng) ----------
   let host = null;
@@ -251,21 +250,21 @@
     const topLine = el("div", "row-top");
     topLine.appendChild(el("div", "orig", `${fmtOrig(amount)} ${cur}`));
     if (POPUP_SIZE === "lg") {
-      const cp = el("button", "copy-btn", LANG === "en" ? "Copy" : "Sao chép");
+      const cp = el("button", "copy-btn", t("copy"));
       cp.type = "button";
       cp.addEventListener("click", async (e) => {
         e.stopPropagation();
         try {
           await navigator.clipboard.writeText(fmtTarget(total, tgt));
-          cp.textContent = LANG === "en" ? "Copied ✓" : "Đã chép ✓";
-          setTimeout(() => { cp.textContent = LANG === "en" ? "Copy" : "Sao chép"; }, 1200);
+          cp.textContent = t("copied");
+          setTimeout(() => { cp.textContent = t("copy"); }, 1200);
         } catch (err) { /* bỏ qua */ }
       });
       topLine.appendChild(cp);
     }
     row.appendChild(topLine);
     row.appendChild(el("div", "vnd", fmtTarget(total, tgt)));
-    const w = tgt === "VND" && LANG === "vi" ? words(total) : "";
+    const w = tgt === "VND" ? words(total, LANG) : "";
     if (w) row.appendChild(el("div", "sub", w));
     if (POPUP_SIZE !== "sm") {
       row.appendChild(el("div", "sub", `1 ${cur} = ${fmtTarget(rate, tgt)}`));
@@ -273,7 +272,7 @@
         row.appendChild(el("div", "sub", `1 ${tgt} = ${fmtTarget(1 / rate, cur)}`));
       }
 
-      const cmp = el("div", "cmp", LANG === "en" ? "Compare: " : "Đối chiếu: ");
+      const cmp = el("div", "cmp", t("compare"));
       const addLink = (linkLabel, href) => {
         const a = el("a", "", linkLabel);
         a.href = href;
@@ -345,25 +344,25 @@
     }
 
     try {
-      const st = await chrome.storage.local.get(["pageTarget", "vndTarget", "lang", "popupSize"]);
-      TARGET = st.pageTarget || "VND";
-      VND_TARGET = st.vndTarget || "USD";
-      if (st.lang) LANG = st.lang === "en" ? "en" : "vi";
+      const st = await Storage.get(["pageTarget", "vndTarget", "lang", "popupSize"]);
+      TARGET = st.pageTarget || DEFAULT_SETTINGS.pageTarget;
+      VND_TARGET = st.vndTarget || DEFAULT_SETTINGS.vndTarget;
+      if (st.lang) LANG = normalizeLang(st.lang, Object.keys(I18N));
       if (["sm", "md", "lg"].includes(st.popupSize)) POPUP_SIZE = st.popupSize;
       if (resp && resp.ok) {
-        if (!resp.data.rates[TARGET]) TARGET = "VND";
-        if (!resp.data.rates[VND_TARGET]) VND_TARGET = "USD";
+        if (!resp.data.rates[TARGET]) TARGET = DEFAULT_SETTINGS.pageTarget;
+        if (!resp.data.rates[VND_TARGET]) VND_TARGET = DEFAULT_SETTINGS.vndTarget;
       }
-    } catch (e) { TARGET = "VND"; VND_TARGET = "USD"; }
+    } catch (e) { TARGET = DEFAULT_SETTINGS.pageTarget; VND_TARGET = DEFAULT_SETTINGS.vndTarget; }
 
     const box = el("div", `box sz-${POPUP_SIZE}`);
     if (!resp || !resp.ok) {
-      box.appendChild(el("div", "err", LANG === "en" ? "Unable to fetch rates. Please check your connection." : "Không lấy được tỷ giá. Kiểm tra kết nối mạng nhé."));
+      box.appendChild(el("div", "err", t("fetchErr")));
     } else {
-      const { rates, t, dataTime, source, warning } = resp.data;
+      const { rates, t: fetchTime, dataTime, source, warning } = resp.data;
       if (money.plain) {
         if (!rates[PLAIN.from] || !rates[PLAIN.to]) {
-          box.appendChild(el("div", "err", LANG === "en" ? "Selected currency is not supported." : "Chưa hỗ trợ loại tiền đã chọn."));
+          box.appendChild(el("div", "err", t("unsupportedPlain")));
         } else {
           box.appendChild(buildRow(money.amount, PLAIN.from, rates, null, PLAIN.to));
         }
@@ -371,31 +370,29 @@
         // Ký hiệu ¥ dùng chung cho Yên Nhật và Nhân dân tệ → hiện cả hai
         const zhFirst = /^zh/i.test(document.documentElement.lang || "") || /[\u4e00-\u9fff]/.test(document.title);
         const order = zhFirst ? ["CNY", "JPY"] : ["JPY", "CNY"];
-        const names = LANG === "en"
-          ? { JPY: "If Japanese Yen (JPY)", CNY: "If Chinese Yuan (CNY)" }
-          : { JPY: "Nếu là Yên Nhật (JPY)", CNY: "Nếu là Nhân dân tệ (CNY)" };
+        const names = { JPY: t("ambigJpy"), CNY: t("ambigCny") };
         order.forEach((c) => box.appendChild(buildRow(money.amount, c, rates, names[c])));
       } else if (!rates[money.cur] || !rates[targetFor(money.cur)]) {
-        box.appendChild(el("div", "err", LANG === "en" ? `Currency ${money.cur} is not supported.` : `Chưa hỗ trợ tiền tệ ${money.cur}.`));
+        box.appendChild(el("div", "err", t("unsupportedCur", money.cur)));
       } else {
         box.appendChild(buildRow(money.amount, money.cur, rates));
       }
       if (POPUP_SIZE !== "sm") {
-        const d = new Date(dataTime || t);
+        const d = new Date(dataTime || fetchTime);
         const pad = (n) => String(n).padStart(2, "0");
         const foot = el("div", "foot");
         const srcA = el("a", "", source || "ExchangeRate-API");
-        srcA.href = "https://www.exchangerate-api.com";
+        srcA.href = APP_LINKS.ER_HOME;
         srcA.target = "_blank";
         srcA.rel = "noopener noreferrer";
         srcA.style.cssText = "color:inherit;text-decoration:underline;";
-        const refSuffix = LANG === "en" ? "reference only" : "tham khảo";
+        const refSuffix = t("refNote");
         let extra = "";
         if (POPUP_SIZE === "lg") {
           const mins = Math.max(0, Math.round((Date.now() - d.getTime()) / 60000));
-          const agoTxt = mins < 1 ? (LANG === "en" ? "just now" : "vừa xong")
-            : mins < 60 ? `${mins} ${LANG === "en" ? "min ago" : "phút trước"}`
-            : `${Math.round(mins / 60)} ${LANG === "en" ? "hr ago" : "giờ trước"}`;
+          const agoTxt = mins < 1 ? t("justNow")
+            : mins < 60 ? `${mins} ${t("minsAgo")}`
+            : `${Math.round(mins / 60)} ${t("hrsAgo")}`;
           extra = ` (${agoTxt})`;
         }
         foot.append(srcA, document.createTextNode(` · ${pad(d.getHours())}:${pad(d.getMinutes())} ${pad(d.getDate())}/${pad(d.getMonth() + 1)}${extra} · ${refSuffix}`));
@@ -481,9 +478,9 @@
     if (!rect || (!rect.width && !rect.height)) return;
 
     try {
-      const st = await chrome.storage.local.get(["autoShow", "lang"]);
+      const st = await Storage.get(["autoShow", "lang"]);
       if (st.autoShow !== undefined) AUTO_SHOW = st.autoShow === true;
-      if (st.lang) LANG = st.lang === "en" ? "en" : "vi";
+      if (st.lang) LANG = normalizeLang(st.lang, Object.keys(I18N));
     } catch (e) { /* ngoài môi trường extension */ }
 
     if (AUTO_SHOW) {
@@ -492,7 +489,7 @@
     }
 
     const badge = el("button", "badge", "₫");
-    badge.title = LANG === "en" ? "Convert currency" : "Đổi sang tiền Việt";
+    badge.title = t("badgeTitle");
     badge.addEventListener("mousedown", (e) => e.preventDefault()); // giữ nguyên vùng bôi đen
     badge.addEventListener("click", (e) => {
       e.preventDefault();

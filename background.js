@@ -1,6 +1,11 @@
 // Lấy tỷ giá từ ExchangeRate-API (open.er-api.com, miễn phí, không cần khóa).
 // Chỉ gọi lại khi nguồn có dữ liệu mới; dùng bản lưu tạm khi mất mạng.
-const ER_URL = "https://open.er-api.com/v6/latest/USD";
+if (typeof importScripts === "function" && !globalThis.DotieShared) {
+  importScripts("shared.js");
+}
+
+const { APP_LINKS } = globalThis.DotieShared;
+const ER_URL = APP_LINKS.ER_API;
 const HOUR = 60 * 60 * 1000;
 
 // Tải tỷ giá mới nhất từ ExchangeRate-API (mốc chuẩn USD)
@@ -51,7 +56,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
 
 // Đường dẫn trang khảo sát khi người dùng gỡ cài đặt (bắt buộc phải là https://, không dùng được chrome-extension://)
 // Hãy đưa file uninstall.html lên GitHub Pages / Netlify / Vercel (hoặc dùng link Google Form) rồi dán URL vào đây
-const UNINSTALL_URL = "https://currency-converter-uninstall.netlify.app";
+const UNINSTALL_URL = APP_LINKS.UNINSTALL_URL;
 
 // Dọn dữ liệu của bản trước và mở trang hướng dẫn khi người dùng cài đặt lần đầu
 chrome.runtime.onInstalled.addListener((details) => {

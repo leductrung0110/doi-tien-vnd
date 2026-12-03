@@ -1,30 +1,8 @@
-// ---------- Danh sách 48 loại tiền tệ hiển thị trong các ô chọn (mã, tiếng Việt, tiếng Anh) ----------
-const CURRENCIES = [
-  ["VND", "Đồng Việt Nam", "Vietnamese Dong"], ["USD", "Đô la Mỹ", "US Dollar"],
-  ["EUR", "Euro", "Euro"], ["JPY", "Yên Nhật", "Japanese Yen"],
-  ["CNY", "Nhân dân tệ (Trung Quốc)", "Chinese Yuan"], ["KRW", "Won Hàn Quốc", "South Korean Won"],
-  ["THB", "Bạt Thái (Baht)", "Thai Baht"], ["GBP", "Bảng Anh", "British Pound"],
-  ["AUD", "Đô la Úc", "Australian Dollar"], ["CAD", "Đô la Canada", "Canadian Dollar"],
-  ["SGD", "Đô la Singapore", "Singapore Dollar"], ["HKD", "Đô la Hồng Kông", "Hong Kong Dollar"],
-  ["TWD", "Đô la Đài Loan", "Taiwan Dollar"], ["CHF", "Franc Thụy Sĩ", "Swiss Franc"],
-  ["NZD", "Đô la New Zealand", "New Zealand Dollar"], ["MYR", "Ringgit Malaysia", "Malaysian Ringgit"],
-  ["IDR", "Rupiah Indonesia", "Indonesian Rupiah"], ["PHP", "Peso Philippines", "Philippine Peso"],
-  ["INR", "Rupee Ấn Độ", "Indian Rupee"], ["RUB", "Rúp Nga", "Russian Ruble"],
-  ["AED", "Dirham UAE", "UAE Dirham"], ["SAR", "Riyal Ả Rập Xê Út", "Saudi Riyal"],
-  ["QAR", "Riyal Qatar", "Qatari Riyal"], ["KWD", "Dinar Kuwait", "Kuwaiti Dinar"],
-  ["SEK", "Krona Thụy Điển", "Swedish Krona"], ["NOK", "Krone Na Uy", "Norwegian Krone"],
-  ["DKK", "Krone Đan Mạch", "Danish Krone"], ["PLN", "Złoty Ba Lan", "Polish Zloty"],
-  ["CZK", "Koruna Séc", "Czech Koruna"], ["HUF", "Forint Hungary", "Hungarian Forint"],
-  ["RON", "Leu Romania", "Romanian Leu"], ["UAH", "Hryvnia Ukraine", "Ukrainian Hryvnia"],
-  ["TRY", "Lira Thổ Nhĩ Kỳ", "Turkish Lira"], ["ILS", "Shekel Israel", "Israeli Shekel"],
-  ["EGP", "Bảng Ai Cập", "Egyptian Pound"], ["ZAR", "Rand Nam Phi", "South African Rand"],
-  ["NGN", "Naira Nigeria", "Nigerian Naira"], ["BRL", "Real Brazil", "Brazilian Real"],
-  ["MXN", "Peso Mexico", "Mexican Peso"], ["ARS", "Peso Argentina", "Argentine Peso"],
-  ["CLP", "Peso Chile", "Chilean Peso"], ["COP", "Peso Colombia", "Colombian Peso"],
-  ["LAK", "Kíp Lào", "Lao Kip"], ["KHR", "Riel Campuchia", "Cambodian Riel"],
-  ["MMK", "Kyat Myanmar", "Myanmar Kyat"], ["BND", "Đô la Brunei", "Brunei Dollar"],
-  ["PKR", "Rupee Pakistan", "Pakistani Rupee"], ["BDT", "Taka Bangladesh", "Bangladeshi Taka"]
-];
+// ---------- Dữ liệu & hàm dùng chung từ shared.js ----------
+const {
+  CURRENCIES, DEFAULT_SETTINGS, APP_LINKS,
+  parseNumber, words, normalizeLang, getEffectiveTheme, applyThemeAttr, Storage
+} = globalThis.DotieShared;
 
 const I18N = {
   vi: {
@@ -102,25 +80,7 @@ const amountEl = $("amount"), fromEl = $("from"), toEl = $("to"), targetEl = $("
 let rates = null;
 let meta = {};
 
-// ---------- Phân tích & định dạng số liệu ----------
-function parseNumber(str) {
-  let s = String(str).replace(/\s/g, "");
-  if (!s) return NaN;
-  const hasComma = s.includes(","), hasDot = s.includes(".");
-  if (hasComma && hasDot) {
-    const dec = s.lastIndexOf(",") > s.lastIndexOf(".") ? "," : ".";
-    const thou = dec === "," ? "." : ",";
-    return parseFloat(s.split(thou).join("").replace(dec, "."));
-  }
-  if (hasComma) {
-    if (/^\d{1,3}(,\d{3})+$/.test(s)) return parseFloat(s.replace(/,/g, ""));
-    return parseFloat(s.replace(",", "."));
-  }
-  if (hasDot && (s.match(/\./g) || []).length > 1) return parseFloat(s.replace(/\./g, ""));
-
-  if (hasDot && /^\d{1,3}\.\d{3}$/.test(s)) return parseFloat(s.replace(".", ""));
-  return parseFloat(s);
-}
+// ---------- Định dạng số liệu & gọi nền ----------
 
 function fmt(n, code) {
   const abs = Math.abs(n);
@@ -131,12 +91,6 @@ function fmt(n, code) {
 }
 function fmtRate(n) {
   return new Intl.NumberFormat("vi-VN", { maximumSignificantDigits: 6 }).format(n);
-}
-function words(n) {
-  const f = (x) => new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 }).format(x);
-  if (n >= 1e9) return "≈ " + f(n / 1e9) + " tỷ";
-  if (n >= 1e6) return "≈ " + f(n / 1e6) + " triệu";
-  return "";
 }
 const pad2 = (n) => String(n).padStart(2, "0");
 function fmtTime(ms) {
@@ -193,14 +147,14 @@ function render(note) {
 
   resultEl.appendChild(mk("div", "src", `${fmt(amount, from)} ${from} =`));
   resultEl.appendChild(mk("div", "out", `${fmt(total, to)} ${to}`));
-  const w = to === "VND" && LANG === "vi" ? words(total) : "";
+  const w = to === "VND" ? words(total, LANG) : "";
   if (w) resultEl.appendChild(mk("div", "words", w));
   resultEl.appendChild(mk("div", "rate", `1 ${from} = ${fmtRate(rate)} ${to}`));
 
   const info = mk("div", "meta");
   const srcLine = mk("div", "", t("rateBy"));
   const srcLink = mk("a", "glink", "ExchangeRate-API");
-  srcLink.href = "https://www.exchangerate-api.com";
+  srcLink.href = APP_LINKS.ER_HOME;
   srcLink.target = "_blank";
   srcLink.rel = "noopener noreferrer";
   srcLine.appendChild(srcLink);
@@ -242,11 +196,10 @@ function render(note) {
 function fillSelect(sel, list) {
   const prev = sel.value;
   sel.textContent = "";
-  const idx = LANG === "en" ? 2 : 1;
   list.forEach((item) => {
     const o = document.createElement("option");
-    o.value = item[0];
-    o.textContent = `${item[0]} — ${item[idx] || item[1]}`;
+    o.value = item.code;
+    o.textContent = `${item.code} — ${item.names[LANG] || item.names.vi}`;
     sel.appendChild(o);
   });
   if (prev) sel.value = prev;
@@ -417,7 +370,7 @@ function enhanceSelect(sel, { searchable = true } = {}) {
 enhanceSelect(langSelectEl, { searchable: false });
 
 function applyLang(lang) {
-  LANG = lang === "en" ? "en" : "vi";
+  LANG = normalizeLang(lang, Object.keys(I18N));
   document.documentElement.lang = LANG;
   document.querySelectorAll("[data-i18n]").forEach((el) => {
     el.textContent = t(el.dataset.i18n);
@@ -431,14 +384,8 @@ function applyLang(lang) {
 
 // ---------- Chuyển đổi giao diện Sáng / Tối ----------
 const themeBtn = $("themeToggle");
-function getEffectiveTheme(saved) {
-  if (saved === "dark" || saved === "light") return saved;
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-}
 function applyTheme(saved) {
-  const mode = getEffectiveTheme(saved);
-  if (saved === "dark" || saved === "light") document.documentElement.setAttribute("data-theme", saved);
-  else document.documentElement.removeAttribute("data-theme");
+  const mode = applyThemeAttr(saved);
   themeBtn.textContent = mode === "dark" ? "☀️" : "🌙";
   themeBtn.title = mode === "dark" ? t("themeToLight") : t("themeToDark");
 }
@@ -452,10 +399,10 @@ function syncPlainPairState() {
   if (plainToEl._cselSync) plainToEl._cselSync();
 }
 async function init() {
-  const stored = await chrome.storage.local.get(["popupState", "pageTarget", "vndTarget", "plainOn", "plainFrom", "plainTo", "autoShow", "theme", "lang", "popupSize"]);
-  LANG = stored.lang === "en" ? "en" : "vi";
+  const stored = await Storage.get(["popupState", ...Object.keys(DEFAULT_SETTINGS)]);
+  LANG = normalizeLang(stored.lang, Object.keys(I18N));
   langSelectEl.value = LANG;
-  popupSizeEl.value = ["sm", "md", "lg"].includes(stored.popupSize) ? stored.popupSize : "md";
+  popupSizeEl.value = ["sm", "md", "lg"].includes(stored.popupSize) ? stored.popupSize : DEFAULT_SETTINGS.popupSize;
   syncPopupSizeSeg();
   applyLang(LANG);
   applyTheme(stored.theme);
@@ -472,18 +419,18 @@ async function init() {
   rates = resp.data.rates;
   meta = resp.data;
 
-  const list = CURRENCIES.filter(([c]) => rates[c]);
+  const list = CURRENCIES.filter((c) => rates[c.code]);
   fillSelect(fromEl, list); fillSelect(toEl, list); fillSelect(targetEl, list); fillSelect(vndTargetEl, list); fillSelect(plainFromEl, list); fillSelect(plainToEl, list);
 
   amountEl.value = state.amount;
   fromEl.value = rates[state.from] ? state.from : "USD";
   toEl.value = rates[state.to] ? state.to : "VND";
-  targetEl.value = rates[stored.pageTarget] ? stored.pageTarget : "VND";
-  vndTargetEl.value = rates[stored.vndTarget] ? stored.vndTarget : "USD";
+  targetEl.value = rates[stored.pageTarget] ? stored.pageTarget : DEFAULT_SETTINGS.pageTarget;
+  vndTargetEl.value = rates[stored.vndTarget] ? stored.vndTarget : DEFAULT_SETTINGS.vndTarget;
   plainOnEl.checked = stored.plainOn !== false;
   syncPlainPairState();
-  plainFromEl.value = rates[stored.plainFrom] ? stored.plainFrom : "USD";
-  plainToEl.value = rates[stored.plainTo] ? stored.plainTo : "VND";
+  plainFromEl.value = rates[stored.plainFrom] ? stored.plainFrom : DEFAULT_SETTINGS.plainFrom;
+  plainToEl.value = rates[stored.plainTo] ? stored.plainTo : DEFAULT_SETTINGS.plainTo;
   autoShowEl.checked = stored.autoShow === true;
   [fromEl, toEl, langSelectEl, targetEl, vndTargetEl, plainFromEl, plainToEl].forEach((s) => s._cselSync && s._cselSync());
 
@@ -520,7 +467,7 @@ document.querySelectorAll("#popupSizeSeg .seg-btn").forEach((btn) => {
 langSelectEl.addEventListener("change", () => {
   applyLang(langSelectEl.value);
   applyTheme(document.documentElement.getAttribute("data-theme"));
-  const list = rates ? CURRENCIES.filter(([c]) => rates[c]) : CURRENCIES;
+  const list = rates ? CURRENCIES.filter((c) => rates[c.code]) : CURRENCIES;
   fillSelect(fromEl, list); fillSelect(toEl, list); fillSelect(targetEl, list); fillSelect(vndTargetEl, list); fillSelect(plainFromEl, list); fillSelect(plainToEl, list);
   render();
   save();
@@ -582,22 +529,18 @@ document.addEventListener("keydown", (e) => {
 });
 
 // Gắn link đánh giá trên Chrome Web Store / Firefox Add-ons
-const STORE_REVIEW_URL = "";
-const FIREFOX_REVIEW_URL = "";
 if (navigator.userAgent.includes("Firefox")) {
-  if (FIREFOX_REVIEW_URL) $("rateBtn").href = FIREFOX_REVIEW_URL;
+  if (APP_LINKS.FIREFOX_REVIEW_URL) $("rateBtn").href = APP_LINKS.FIREFOX_REVIEW_URL;
   else $("rateBtn").classList.add("hidden");
 } else {
-  $("rateBtn").href = STORE_REVIEW_URL || `https://chromewebstore.google.com/detail/${chrome.runtime.id}/reviews`;
+  $("rateBtn").href = APP_LINKS.STORE_REVIEW_URL || `https://chromewebstore.google.com/detail/${chrome.runtime.id}/reviews`;
 }
 
-// Gắn link trang Chính sách quyền riêng tư (dán URL Netlify/web vào đây; nếu để trống sẽ mở file privacy.html nội bộ)
-const PRIVACY_URL = "https://currency-converter-privacy.netlify.app";
-$("privacyLink").href = PRIVACY_URL || chrome.runtime.getURL("privacy.html");
+// Gắn link trang Chính sách quyền riêng tư
+$("privacyLink").href = APP_LINKS.PRIVACY_URL || chrome.runtime.getURL("privacy.html");
 
-// Gắn link Google Form đề xuất tính năng (dán link Google Form của bạn vào đây)
-const SUGGEST_FEATURE_URL = "https://forms.gle/S7RSiDkGAu2TL8cX9";
-$("suggestLink").href = SUGGEST_FEATURE_URL;
+// Gắn link Google Form đề xuất tính năng
+$("suggestLink").href = APP_LINKS.SUGGEST_FEATURE_URL;
 
 init();
 

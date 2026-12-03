@@ -12,6 +12,7 @@
   "background": {
     "service_worker": "background.js",
     "scripts": [
+      "shared.js",
       "background.js"
     ]
   },
@@ -43,6 +44,7 @@
         "<all_urls>"
       ],
       "js": [
+        "shared.js",
         "content.js"
       ],
       "all_frames": true,
